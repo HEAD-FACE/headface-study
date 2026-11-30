@@ -38,7 +38,7 @@
 ## 2. พื้นฐาน
 
 - **Base URL**: `${API_BASE}/api/study/admin` (Preview: `https://beta-…` ของ API เดียวกับที่หน้า Study ใช้)
-- **สิทธิ์**: ผู้ดูแล (`role = admin`) ที่ล็อกอินผ่าน **cookie เซสชัน** เท่านั้น (Bearer token ไม่รับ) ทุกคำขอที่ไม่ใช่ GET ต้องมีหัว `X-CSRF-Token` (ค่าจากคุกกี้ `hf_csrf`) — ใช้ `apiFetch` ชุดเดียวกับหน้าอื่นได้ทันที; ส่ง `credentials: 'include'`
+- **สิทธิ์**: ผู้ดูแล (`role = admin`) ที่ล็อกอินผ่าน **cookie เซสชัน** เท่านั้น (Bearer token ไม่รับ) ทุกคำขอที่ไม่ใช่ GET ต้องมีหัว `X-CSRF-Token` (ค่าจากคุกกี้ `hf_csrf` บน Production / `hf_csrf_beta` บน Preview) — ใช้ `apiFetch` ชุดเดียวกับหน้าอื่นได้ทันที; ส่ง `credentials: 'include'`
 - **CORS**: อนุญาต `https://admin.headface.app` (Production) และ `https://beta-admin.headface.app` (Preview) พร้อม GET/POST/PUT/DELETE
 - **รูปคำตอบ**: สำเร็จ `{ "success": true, … }` ล้มเหลว `{ "success": false, "error": "CODE", "message": "ข้อความไทย", …เพิ่มเติม }` ทุกคำตอบ `Cache-Control: no-store`
 - **ขนาดคำขอ**: ไม่เกิน 1 MB; ข้อความทุกช่องเป็นข้อความธรรมดา (ห้ามแท็ก HTML — ตัวตรวจปฏิเสธ), ลิงก์สื่อต้องเป็น `https://…` หรือไฟล์ใต้ `assets/…` ของเว็บเท่านั้น

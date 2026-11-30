@@ -46,7 +46,8 @@ API ฝั่งผู้เรียน กฎโควตา/ดูจบ/EXP 
 
 ## 3. Admin API (เพิ่ม/แก้/เผยแพร่คลิป)
 
-- **สิทธิ์**: ผู้ดูแล (`role = admin`) ที่ล็อกอินด้วย cookie เซสชัน คำขอที่ไม่ใช่ GET ต้องมีหัว `X-CSRF-Token` (ค่าจากคุกกี้ `hf_csrf`) และส่ง `credentials: 'include'` — เหมือน [study-admin-api.md](study-admin-api.md)
+- **สิทธิ์**: ผู้ดูแล (`role = admin`) ที่ล็อกอินด้วย cookie เซสชัน คำขอที่ไม่ใช่ GET ต้องมีหัว `X-CSRF-Token` (ค่าจากคุกกี้ `hf_csrf` บน Production / **`hf_csrf_beta` บน Preview**) และส่ง `credentials: 'include'` — เหมือน [study-admin-api.md](study-admin-api.md)
+- **แต่ละสภาพแวดล้อมแยกกันทั้งหมด** (บัญชี เซสชัน ข้อมูล): Preview = ล็อกอินที่ `beta.headface.app` แล้วเรียกจาก `beta-admin.headface.app` (API อนุญาตเฉพาะ origin นี้) · Production = `admin.headface.app` — ล็อกอิน Production ไว้ใช้กับ Preview ไม่ได้
 - **วิชาต้องมีอยู่แล้ว** (เริ่มวิชาแล้ว) ไม่อย่างนั้นได้ 404 — ดู `POST /admin/subjects/:id/start` ใน study-admin-api.md
 - ฐาน URL: `https://<api>/api/study/admin`
 
@@ -89,11 +90,12 @@ draft ──► in_review ──► published
 `draft → in_review | archived` · `in_review → draft | published | archived` · `published → draft | archived` · `archived → draft`
 ขั้นที่ไม่อนุญาต → 409 `INVALID_TRANSITION` (`details: { from, to }`) · ข้อมูลคลิปไม่ครบตอนเผยแพร่ → 409 `PUBLISH_BLOCKED`
 
-### 3.3 ตัวอย่าง (เปิด DevTools ของหน้า Admin ที่ล็อกอินแล้ว)
+### 3.3 ตัวอย่าง (เปิด DevTools ของหน้า `beta-admin.headface.app` ที่ล็อกอินแล้ว)
 
 ```js
-const API = 'https://test.beta-api.headface.app/api/study/admin'; // Preview
-const csrf = decodeURIComponent((document.cookie.match(/(?:^|; )hf_csrf=([^;]+)/) || [])[1] || '');
+const API = 'https://test.beta-api.headface.app/api/study/admin'; // Preview (Production: https://api.headface.app/...)
+const CSRF_COOKIE = 'hf_csrf_beta';                               // Preview (Production: 'hf_csrf')
+const csrf = decodeURIComponent((document.cookie.match(new RegExp('(?:^|; )' + CSRF_COOKIE + '=([^;]+)')) || [])[1] || '');
 const call = (method, path, body) => fetch(API + path, {
   method, credentials: 'include',
   headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
