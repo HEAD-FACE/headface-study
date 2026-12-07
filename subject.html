@@ -24,7 +24,7 @@
   <script src="/js/pwa.js" defer></script>
   <!-- ธีมสว่าง/มืด: ตั้ง data-theme ที่ <html> ก่อนวาดหน้า (ตรงกับเว็บหลัก) -->
   <script src="/js/theme.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HEADFACE Study - รายวิชาทั้งหมด</title>
   
   <!-- Google Fonts: Prompt -->
@@ -32,47 +32,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Prompt', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              DEFAULT: '#10b981',
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-            },
-            mint: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              300: '#6ee7b7',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            },
-            sky: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-            }
-          }
-        }
-      }
-    }
-  </script>
   
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
@@ -102,6 +61,8 @@
   <link rel="prefetch" href="progress.html">
   <link rel="stylesheet" href="css/videos.css">
   <link rel="stylesheet" href="css/settings.css">
+  <!-- Tailwind: prebuilt from scripts/tailwind.config.cjs (was the in-browser CDN); after every light stylesheet, before the theme files -->
+  <link rel="stylesheet" href="css/tw.css">
   <link rel="stylesheet" href="css/dark.css">
   <link rel="stylesheet" href="css/skins.css">
 </head>

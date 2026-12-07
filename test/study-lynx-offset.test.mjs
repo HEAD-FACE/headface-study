@@ -26,6 +26,10 @@ describe('coveredHeight / offsetFor', () => {
     test('แถบที่ซ่อน (สูง 0) หรือล้นออกนอกจอด้านล่างไม่นับ', () => {
         assert.equal(coveredHeight([{ top: 700, height: 0 }, { top: 900, height: 84 }], VH), 0);
     });
+    test('เดสก์ท็อป: เมนูหลักเป็นแถบด้านบน (top 0 สูง 56) ไม่นับ แมวอยู่ที่เดิม', () => {
+        assert.equal(coveredHeight([{ top: 0, height: 56 }], VH), 0);
+        assert.equal(offsetFor([{ top: 0, height: 56 }, { top: 716, height: 84 }], VH), 84 + OFFSET_GAP);
+    });
     test('มีหลายแถบ: เอาแถบที่บังมากที่สุด', () => {
         assert.equal(coveredHeight([{ top: 722, height: 78 }, { top: 700, height: 100 }], VH), 100);
     });

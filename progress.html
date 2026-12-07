@@ -24,7 +24,7 @@
   <script src="/js/pwa.js" defer></script>
   <!-- ธีมสว่าง/มืด: ตั้ง data-theme ที่ <html> ก่อนวาดหน้า (ตรงกับเว็บหลัก) -->
   <script src="/js/theme.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HEADFACE Study - ความคืบหน้า & Leaderboard</title>
   
   <!-- Google Fonts: Prompt -->
@@ -32,47 +32,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Prompt', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              DEFAULT: '#10b981',
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-            },
-            mint: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              300: '#6ee7b7',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            },
-            sky: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-            }
-          }
-        }
-      }
-    }
-  </script>
   
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
@@ -88,6 +47,8 @@
   <link rel="prefetch" href="subject.html">
   <link rel="stylesheet" href="css/videos.css">
   <link rel="stylesheet" href="css/settings.css">
+  <!-- Tailwind: prebuilt from scripts/tailwind.config.cjs (was the in-browser CDN); after every light stylesheet, before the theme files -->
+  <link rel="stylesheet" href="css/tw.css">
   <link rel="stylesheet" href="css/dark.css">
   <link rel="stylesheet" href="css/skins.css">
 </head>
@@ -162,7 +123,7 @@
       <div class="stats2">
         <!-- 1. กล่อง EXP สะสม -->
         <section class="card card-mint pc" aria-label="ค่าพลังสะสม">
-          <div class="pc-top"><p class="cap">ค่าพลังสะสม</p><span class="tile tile-sm tile-amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2l.018 .001l.016 .001l.083 .005l.011 .002h.011l.038 .009l.052 .008l.016 .006l.011 .001l.029 .011l.052 .014l.019 .009l.015 .004l.028 .014l.04 .017l.021 .012l.022 .01l.023 .015l.031 .017l.034 .024l.018 .011l.013 .012l.024 .017l.038 .034l.022 .017l.008 .01l.014 .012l.036 .041l.026 .027l.006 .009c.12 .147 .196 .322 .218 .513l.001 .012l.002 .041l.004 .064v6h5a1 1 0 0 1 .868 1.497l-.06 .091l-8 11c-.568 .783 -1.808 .38 -1.808 -.588v-6h-5a1 1 0 0 1 -.868 -1.497l.06 -.091l8 -11l.01 -.013l.018 -.024l.033 -.038l.018 -.022l.009 -.008l.013 -.014l.04 -.036l.028 -.026l.008 -.006a1 1 0 0 1 .402 -.199l.011 -.001l.027 -.005l.074 -.013l.011 -.001l.041 -.002z"/></svg></span></div>
+          <div class="pc-top"><p class="cap">ค่าพลังสะสม</p><span class="tile tile-sm tile-amber"><svg class="px-ico" width="18" height="18" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M4 0h3v1h-3zM3 1h3v1h-3zM2 2h3v1h-3zM1 3h6v1h-6zM3 4h3v1h-3zM2 5h3v1h-3zM1 6h2v1h-2zM0 7h1v1h-1z"/></svg></span></div>
           <p class="pc-val"><span class="num ld-e" style="color:#047857;--w:3.6em" data-study-reward="exp"></span><span class="unit">EXP</span></p>
           <div class="pc-sub"><span class="cap ld-e" data-study-reward="level-long" style="--w:5em"></span></div>
           <div class="bar ld" aria-hidden="true"><i style="width:0%" data-study-reward="level-bar"></i></div>
@@ -176,7 +137,7 @@
               <!-- ปุ่มไอคอน Information เปิดป๊อปอัปคำอธิบายกติการะบบดาว -->
               <button id="btn-star-info" type="button" class="info-btn" aria-label="รายละเอียดระบบดาว" title="รายละเอียดระบบดาว"><span class="info-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/></svg></span></button>
             </div>
-            <span class="tile tile-sm tile-gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z"/></svg></span>
+            <span class="tile tile-sm tile-gold"><svg class="px-ico" width="18" height="18" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM0 2h8v1h-8zM1 3h6v1h-6zM2 4h4v1h-4zM1 5h6v1h-6zM1 6h2v1h-2zM5 6h2v1h-2zM0 7h2v1h-2zM6 7h2v1h-2z"/></svg></span>
           </div>
           <p class="pc-val"><span class="num ld-e" style="color:#B45309;--w:2.4em" data-study-reward="stars"></span><span class="unit">ดาวสะสม</span></p>
           <div class="pc-sub"><span class="cap ld-e" data-study-rank style="--w:6.5em"></span></div>

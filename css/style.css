@@ -1,8 +1,10 @@
 /* HEADFACE STUDY - UI ใหม่ (Mobile-first) อ้างอิงดีไซน์ที่ตรวจแล้ว: ตัวอักษร >= 12px, ปุ่ม/ลิงก์สูง >= 44px, คอนทราสต์ >= 4.5:1 */
-@import url('https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jersey+15&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
 :root {
   --font-main: 'Prompt', sans-serif;
+  /* ตัวเลขเกม (EXP, Streak, ดาว, เลเวล): ฟอนต์พิกเซลมีแค่ตัวละติน/ตัวเลข ตัวไทยตกไปใช้ Prompt เอง */
+  --font-pixel: 'Jersey 15', 'Prompt', sans-serif;
   --color-mint-primary: #10B981;
   --color-mint-light: #E6FBF5;
   --color-mint-dark: #059669;
@@ -943,3 +945,77 @@ nav a * { pointer-events: none !important; }
 .tt-chip:active { background: #D1FAE5; }
 .tt-chip-lock { padding: 0 6px; border-radius: 8px; background: #EDE9FE; color: #5B21B6; font-size: 12px; font-style: normal; font-weight: 700; }
 @media (max-width: 360px) { .tt-chip span { display: none; } .tt-chip { padding: 0 11px; } .tt-chip-lock { display: none; } }
+
+/* ======================================================== */
+/* 🖥️ DESKTOP (>= 1024px): เมนูหลักย้ายขึ้นแถบบน + เนื้อหากว้างขึ้น   */
+/* ======================================================== */
+/* แถบเมนูเป็น element เดิม (#bottom-navbar) ทุกหน้า: JS เดิม (main.js updateActiveNav) ใช้ได้เหมือนเดิม
+   สคริปต์ที่วัดแถบล่าง (lynx offset, popover หน้าเส้นทางเรียน) ข้ามแถบที่อยู่ด้านบนจอเอง */
+@media (min-width: 1024px) {
+  body:has(#bottom-navbar) { padding-top: 56px; }
+  #bottom-navbar {
+    top: 0;
+    bottom: auto;
+    height: 56px;
+    padding: 0 24px;
+    background: #065F46;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: 0;
+    box-shadow: 0 1px 0 rgba(2, 44, 34, .35);
+  }
+  #bottom-navbar .nav-in { display: flex; align-items: center; gap: 4px; height: 100%; max-width: 72rem; }
+  #bottom-navbar .nav-i { flex-direction: row; gap: 6px; min-height: 40px; padding: 0 16px 0 10px; border-radius: 999px; color: #D1FAE5; transition: background-color .15s, color .15s; }
+  #bottom-navbar .nav-i:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+  #bottom-navbar .nav-pill, #bottom-navbar .nav-i.on .nav-pill { width: auto; height: auto; background: transparent; }
+  #bottom-navbar .nav-back .nav-pill { background: transparent; }
+  #bottom-navbar .nav-l { font-size: 14px; line-height: 20px; overflow: visible; }
+  #bottom-navbar .nav-i.on { background: #fff; color: #047857; }
+  #bottom-navbar .nav-i.on:hover { background: #fff; color: #047857; }
+  #bottom-navbar .nav-back { margin-right: 10px; color: #A7F3D0; }
+  #bottom-navbar .nav-back::after { right: -7px; top: 10px; height: 20px; background: rgba(255, 255, 255, .22); }
+  #bottom-navbar .nav-back:focus-visible { outline-color: #fff; }
+
+  .hdr { max-width: 72rem; }
+  .barba-container.max-w-4xl { max-width: 72rem; }
+  .barba-container.pb-28 { padding-bottom: 56px; }
+
+  /* หน้าแรก: สถิติ 3 ใบในแถวเดียว, "ทำต่อ" เป็นกริด (ไม่ต้องเลื่อนข้าง), วิชา 3 คอลัมน์ */
+  .stats { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+  .rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); overflow: visible; margin: 0; padding: 6px 0 14px; scroll-snap-type: none; }
+  .rail .cc { width: auto; }
+  .sec-h:has(+ .rail) .sec-hint { display: none; }
+  .sc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* ความคืบหน้า: ผลการเรียน | ตารางอันดับ วางคู่กัน */
+  .barba-container[data-barba-namespace="progress"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; }
+  .barba-container[data-barba-namespace="progress"] > * { grid-column: 1 / -1; }
+  .barba-container[data-barba-namespace="progress"] > #my-progress { grid-column: 1; }
+  .barba-container[data-barba-namespace="progress"] > #lb-section { grid-column: 2; }
+}
+
+/* ======================================================== */
+/* 👾 จุดเน้นพิกเซล: เฉพาะค่าความก้าวหน้า/รางวัล ส่วนที่อ่านและกดยังเป็นแบบเดิม */
+/* ======================================================== */
+.px-ico { shape-rendering: crispEdges; flex: none; }
+/* ตัวเลขเกม: EXP / Streak / วันสอบ / ดาว / สถิติ / EXP ที่ได้รับ / ไฟ Streak ที่ลอยขึ้น */
+/* Jersey 15 มีน้ำหนักเดียว (หนาอยู่แล้ว): font-weight 400 กันเบราว์เซอร์ทำตัวหนาปลอม, ขนาด +2px ให้สูงเท่าตัวเลข Prompt เดิม */
+.exp-val .num, .streak-row .num, .exam-val .num, .pc-val .num, .qs-v, .rs-big, .sk-n b { font-family: var(--font-pixel); font-weight: 400; letter-spacing: .02em; }
+.exp-val .num, .exam-val .num { font-size: 30px; }
+.streak-row .num, .pc-val .num { font-size: 32px; }
+.qs-v { font-size: 24px; }
+/* ป้ายเลเวล (Lv. N) หน้าแรก: ป้ายพิกเซลสีเข้ม (เฉพาะตอนมีค่า; ตอนโหลดยังเป็นโครงเปล่า) */
+.exp-top .chip[data-study-reward="level"]:not(:empty) {
+  border: 0;
+  border-radius: 4px;
+  background: #0B2B22;
+  color: #6EE7B7;
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: .04em;
+  box-shadow: 0 3px 0 #10B981;
+}
+/* แถบ EXP ไปเลเวลถัดไป: แบ่งเป็นช่องแบบหลอดพลัง (ตอนโหลด .ld ยังเป็นแถบโครงเปล่าเดิม) */
+.bar:not(.ld):has(> [data-study-reward="level-bar"]) { height: 12px; padding: 2px; border-radius: 4px; background: #ECFDF5; box-shadow: inset 0 0 0 1.5px #A7F3D0; }
+.bar:not(.ld) > [data-study-reward="level-bar"] { border-radius: 2px; background: repeating-linear-gradient(90deg, #059669 0 8px, transparent 8px 11px); }

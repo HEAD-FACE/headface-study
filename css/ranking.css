@@ -105,3 +105,8 @@
   .rk-row, .rk-down, #lb-body[aria-busy="true"] { transition: none; }
   .rk-ladder.go .rk-row.is-me { animation: none; }
 }
+
+/* เดสก์ท็อป (>= 1024px): ไม่มีเมนูล่าง แถบอันดับของฉันชิดขอบล่าง */
+@media (min-width: 1024px) {
+  .lb-float { bottom: 16px; }
+}

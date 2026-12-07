@@ -149,3 +149,10 @@ body.sh-page { margin: 0; background: #000; color: #fff; overflow: hidden; heigh
   .sh-toast.is-in, .wt-toast { animation: none; }
   .vd-chip, .vd-sc-pic, .vd-lc, .cp-vids, .wt-prog i, .sh-bar i, .sh-poster { transition: none; }
 }
+
+/* เดสก์ท็อป (>= 1024px): กว้างเท่าหน้าอื่น, Shorts การ์ดใหญ่ขึ้น, คลิปยาวเป็นกริด */
+@media (min-width: 1024px) {
+  .vd-in { max-width: 72rem; padding: 24px 20px 32px; }
+  .vd-rail { grid-auto-columns: 160px; }
+  .vd-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+}
