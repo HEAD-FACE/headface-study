@@ -54,6 +54,7 @@ html[data-hf-skin="ocean"] {
   --k-059669: 11 127 149;
   --k-064e3b: 5 62 73;
   --k-065f46: 6 81 95;
+  --k-0b2b22: 11 39 44;
   --k-10b981: 21 151 171;
   --k-14b8a6: 23 152 172;
   --k-183f2d: 22 53 60;
@@ -124,6 +125,7 @@ html[data-hf-skin="aurora"] {
   --k-059669: 116 66 200;
   --k-064e3b: 57 31 101;
   --k-065f46: 74 40 131;
+  --k-0b2b22: 42 31 63;
   --k-10b981: 138 92 219;
   --k-14b8a6: 139 94 220;
   --k-183f2d: 65 51 88;
@@ -194,6 +196,7 @@ html[data-hf-skin="gold"] {
   --k-059669: 151 114 38;
   --k-064e3b: 74 55 17;
   --k-065f46: 96 71 22;
+  --k-0b2b22: 46 37 19;
   --k-10b981: 179 138 53;
   --k-14b8a6: 180 139 54;
   --k-183f2d: 64 53 32;
@@ -297,6 +300,16 @@ html[data-hf-skin="gold"] #mainBlueBg::after { opacity: .75; }
 :where(html[data-hf-skin]) .tcta-orb { background: radial-gradient(circle at 35% 30%, rgb(var(--k-a7f3d0)) 0, rgb(var(--k-34d399)) 36%, rgb(var(--k-059669)) 72%, rgb(var(--k-047857)) 100%); box-shadow: 0 6px 14px rgb(var(--k-059669) / 0.3), inset 0 -4px 8px rgb(var(--k-022c22) / 0.25); }
 :where(html[data-hf-skin]) .tt-chip { background: rgb(var(--k-ecfdf5)); border: 1.5px solid rgb(var(--k-a7f3d0)); color: rgb(var(--k-065f46)); }
 :where(html[data-hf-skin]) .tt-chip:active { background: rgb(var(--k-d1fae5)); }
+@media (min-width: 1024px) {
+  :where(html[data-hf-skin]) #bottom-navbar { background: rgb(var(--k-065f46)); box-shadow: 0 1px 0 rgb(var(--k-022c22) / 0.35); }
+  :where(html[data-hf-skin]) #bottom-navbar .nav-i { color: rgb(var(--k-d1fae5)); }
+  :where(html[data-hf-skin]) #bottom-navbar .nav-i.on { color: rgb(var(--k-047857)); }
+  :where(html[data-hf-skin]) #bottom-navbar .nav-i.on:hover { color: rgb(var(--k-047857)); }
+  :where(html[data-hf-skin]) #bottom-navbar .nav-back { color: rgb(var(--k-a7f3d0)); }
+}
+:where(html[data-hf-skin]) .exp-top .chip[data-study-reward="level"]:not(:empty) { background: rgb(var(--k-0b2b22)); color: rgb(var(--k-6ee7b7)); box-shadow: 0 3px 0 rgb(var(--k-10b981)); }
+:where(html[data-hf-skin]) .bar:not(.ld):has(> [data-study-reward="level-bar"]) { background: rgb(var(--k-ecfdf5)); box-shadow: inset 0 0 0 1.5px rgb(var(--k-a7f3d0)); }
+:where(html[data-hf-skin]) .bar:not(.ld) > [data-study-reward="level-bar"] { background: repeating-linear-gradient(90deg, rgb(var(--k-059669)) 0 8px, transparent 8px 11px); }
 
 /* ── จาก css/course.css ── */
 :where(html[data-hf-skin]) .cp-back { background: rgb(var(--k-022c22) / 0.35); }
@@ -405,6 +418,7 @@ html[data-hf-skin="gold"] #mainBlueBg::after { opacity: .75; }
 :where(html[data-hf-skin][data-theme="dark"]) .search:focus-within { box-shadow: 0 3px 0 rgb(var(--k-295b44)); }
 :where(html[data-hf-skin][data-theme="dark"]) .pod { background: linear-gradient(180deg, #132F41 0%, rgb(var(--k-183f2d)) 100%); }
 :where(html[data-hf-skin][data-theme="dark"]) .me-chip { color: rgb(var(--k-90efd4)); }
+:where(html[data-hf-skin][data-theme="dark"]) #bottom-navbar { background: rgba(26, 35, 50, 0.97); }
 :where(html[data-hf-skin][data-theme="dark"]) .nav-i.on { color: rgb(var(--k-90efd4)); }
 :where(html[data-hf-skin][data-theme="dark"]) .nav-i.on .nav-pill { background: rgb(var(--k-1c4a32)); }
 :where(html[data-hf-skin][data-theme="dark"]) .wk-empty { border: 2px dashed rgb(var(--k-295b44)); color: rgb(var(--k-90efd4)); }
@@ -415,6 +429,11 @@ html[data-hf-skin="gold"] #mainBlueBg::after { opacity: .75; }
 :where(html[data-hf-skin][data-theme="dark"]) .tcta-orb { background: radial-gradient(circle at 35% 30%, rgb(var(--k-255a41)) 0, rgb(var(--k-34d399)) 36%, rgb(var(--k-059669)) 72%, rgb(var(--k-047857)) 100%); }
 :where(html[data-hf-skin][data-theme="dark"]) .tt-chip { background: rgb(var(--k-183f2d)); border: 1.5px solid rgb(var(--k-295b44)); color: rgb(var(--k-90efd4)); }
 :where(html[data-hf-skin][data-theme="dark"]) .tt-chip:active { background: rgb(var(--k-1c4a32)); }
+@media (min-width: 1024px) {
+  :where(html[data-hf-skin][data-theme="dark"]) #bottom-navbar .nav-i.on { color: rgb(var(--k-7bf0cf)); }
+  :where(html[data-hf-skin][data-theme="dark"]) #bottom-navbar .nav-i.on:hover { color: rgb(var(--k-7bf0cf)); }
+}
+:where(html[data-hf-skin][data-theme="dark"]) .bar:not(.ld):has(> [data-study-reward="level-bar"]) { background: rgb(var(--k-183f2d)); box-shadow: inset 0 0 0 1.5px rgb(var(--k-295b44)); }
 :where(html[data-hf-skin][data-theme="dark"]) .st-done { color: rgb(var(--k-7bf0cf)); }
 :where(html[data-hf-skin][data-theme="dark"]) .st-now { color: rgb(var(--k-7bf0cf)); }
 :where(html[data-hf-skin][data-theme="dark"]) .checks svg { color: rgb(var(--k-62edc2)); }

@@ -502,6 +502,23 @@
   background: #1E1642;
   color: #7D49D0;
 }
+@media (min-width: 1024px) {
+  :where(html[data-theme="dark"]) #bottom-navbar .nav-i.on {
+    background: #1A2332;
+    color: #7BF0CF;
+  }
+  :where(html[data-theme="dark"]) #bottom-navbar .nav-i.on:hover {
+    background: #1A2332;
+    color: #7BF0CF;
+  }
+  :where(html[data-theme="dark"]) #bottom-navbar .nav-back:focus-visible {
+    outline-color: #222D3E;
+  }
+}
+:where(html[data-theme="dark"]) .bar:not(.ld):has(> [data-study-reward="level-bar"]) {
+  background: #183F2D;
+  box-shadow: inset 0 0 0 1.5px #295B44;
+}
 
 /* ── จาก css/course.css ── */
 :where(html[data-theme="dark"]) .cp-state {

@@ -341,9 +341,13 @@ function revealPopover(wrap, finalHeight) {
     if (!wrap || !wrap.isConnected || typeof window === 'undefined') return;
     const nav = document.getElementById('bottom-navbar');
     const sticky = wrap.closest('.cp-unit')?.querySelector('.cp-banner');
-    const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+    // เมนูหลักอยู่ล่างจอ (มือถือ/แท็บเล็ต) หรือเป็นแถบด้านบน (เดสก์ท็อป >= 1024px)
+    const nr = nav ? nav.getBoundingClientRect() : null;
+    const navAtTop = !!nr && nr.height > 0 && nr.top < window.innerHeight / 2;
+    const navTop = nr && !navAtTop ? nr.top : window.innerHeight;
+    const topBar = navAtTop ? Math.max(0, nr.bottom) : 0;
     const sr = sticky ? sticky.getBoundingClientRect() : null;
-    const bannerBottom = sr && sr.top <= 14 ? sr.bottom : 0; // แบนเนอร์บังหน้าจอเฉพาะตอนที่ติดขอบบนอยู่จริง
+    const bannerBottom = sr && sr.top <= topBar + 14 ? sr.bottom : topBar; // แบนเนอร์บังหน้าจอเฉพาะตอนที่ติดขอบบนอยู่จริง
     const view = { top: Math.min(bannerBottom, window.innerHeight / 2), bottom: Math.min(navTop, window.innerHeight) };
     const delta = popoverScrollDelta({ top: wrap.getBoundingClientRect().top, height: finalHeight }, view);
     if (delta) window.scrollBy({ top: delta, behavior: reducedMotion() ? 'auto' : 'smooth' });

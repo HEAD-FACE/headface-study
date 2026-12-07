@@ -10,6 +10,16 @@ const HEADER_HEIGHTS = {
   'course': 150
 };
 
+// เดสก์ท็อป (>= 1024px, ตรงกับ @media ใน css/style.css): สถิติของหน้าแรกเรียงแถวเดียว พื้นที่สีเขียวจึงเตี้ยลง
+const DESKTOP_MQ = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+const HEADER_HEIGHTS_DESKTOP = {
+  'home': 228
+};
+function headerHeightFor(ns) {
+  return (DESKTOP_MQ && DESKTOP_MQ.matches && HEADER_HEIGHTS_DESKTOP[ns]) || HEADER_HEIGHTS[ns] || 250;
+}
+let currentNamespace = null;
+
 // แท็บเมนูล่างที่ต้องไฮไลต์ของแต่ละหน้า (หน้าเส้นทางเรียนอยู่ใต้แท็บ "รายวิชา")
 const NAV_FOR_NAMESPACE = { course: 'subject' };
 
@@ -668,7 +678,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // กำหนดความสูงเริ่มต้นให้ตรงกับหน้าแรกที่เปิด
   const blueBg = document.getElementById('mainBlueBg') || document.querySelector('.header-bg-shell');
   if (blueBg) {
-    gsap.set(blueBg, { height: HEADER_HEIGHTS[initialNs] || 250 });
+    gsap.set(blueBg, { height: headerHeightFor(initialNs) });
+  }
+  currentNamespace = initialNs;
+  // หมุนจอ/ย่อขยายหน้าต่างข้ามขนาดเดสก์ท็อป: ปรับพื้นที่สีเขียวให้พอดีกับ layout ใหม่ (หน้าเส้นทางเรียนวัดความสูงเอง)
+  if (DESKTOP_MQ && blueBg) {
+    const onMq = () => { if (currentNamespace && currentNamespace !== 'course') gsap.set(blueBg, { height: headerHeightFor(currentNamespace) }); };
+    if (DESKTOP_MQ.addEventListener) DESKTOP_MQ.addEventListener('change', onMq); else if (DESKTOP_MQ.addListener) DESKTOP_MQ.addListener(onMq);
   }
 
   updateActiveNav(initialNs);
@@ -735,7 +751,7 @@ document.addEventListener('DOMContentLoaded', () => {
           // ==========================================
           const blueBg = document.getElementById('mainBlueBg') || document.querySelector('.header-bg-shell');
           if (blueBg) {
-            let targetHeight = HEADER_HEIGHTS[ns] || 250;
+            let targetHeight = headerHeightFor(ns);
             let bgSpeed = 0.5;
             gsap.to(blueBg, {
               height: targetHeight,
@@ -744,6 +760,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
           }
 
+          currentNamespace = ns;
           updateActiveNav(ns);
           window.scrollTo(0, 0);
         },

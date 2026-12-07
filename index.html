@@ -24,7 +24,7 @@
   <script src="/js/pwa.js" defer></script>
   <!-- ธีมสว่าง/มืด: ตั้ง data-theme ที่ <html> ก่อนวาดหน้า (ตรงกับเว็บหลัก) -->
   <script src="/js/theme.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HEADFACE Study - พื้นที่การเรียนรู้และเตรียมสอบ</title>
   
   <!-- Google Fonts: Prompt -->
@@ -32,47 +32,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS CDN with Mint & Sky Custom Palette -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Prompt', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              DEFAULT: '#10b981',
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-            },
-            mint: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              300: '#6ee7b7',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            },
-            sky: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-            }
-          }
-        }
-      }
-    }
-  </script>
   
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
@@ -101,6 +60,8 @@
   <link rel="prefetch" href="subject.html">
   <link rel="prefetch" href="progress.html">
   <link rel="stylesheet" href="css/settings.css">
+  <!-- Tailwind: prebuilt from scripts/tailwind.config.cjs (was the in-browser CDN); after every light stylesheet, before the theme files -->
+  <link rel="stylesheet" href="css/tw.css">
   <link rel="stylesheet" href="css/dark.css">
   <link rel="stylesheet" href="css/skins.css">
 </head>
@@ -179,7 +140,7 @@
           <!-- การ์ด EXP สะสม -->
           <section class="card card-mint exp" aria-label="ค่าพลังสะสม">
             <div class="exp-top">
-              <span class="tile tile-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2l.018 .001l.016 .001l.083 .005l.011 .002h.011l.038 .009l.052 .008l.016 .006l.011 .001l.029 .011l.052 .014l.019 .009l.015 .004l.028 .014l.04 .017l.021 .012l.022 .01l.023 .015l.031 .017l.034 .024l.018 .011l.013 .012l.024 .017l.038 .034l.022 .017l.008 .01l.014 .012l.036 .041l.026 .027l.006 .009c.12 .147 .196 .322 .218 .513l.001 .012l.002 .041l.004 .064v6h5a1 1 0 0 1 .868 1.497l-.06 .091l-8 11c-.568 .783 -1.808 .38 -1.808 -.588v-6h-5a1 1 0 0 1 -.868 -1.497l.06 -.091l8 -11l.01 -.013l.018 -.024l.033 -.038l.018 -.022l.009 -.008l.013 -.014l.04 -.036l.028 -.026l.008 -.006a1 1 0 0 1 .402 -.199l.011 -.001l.027 -.005l.074 -.013l.011 -.001l.041 -.002z"/></svg></span>
+              <span class="tile tile-amber"><svg class="px-ico" width="20" height="20" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M4 0h3v1h-3zM3 1h3v1h-3zM2 2h3v1h-3zM1 3h6v1h-6zM3 4h3v1h-3zM2 5h3v1h-3zM1 6h2v1h-2zM0 7h1v1h-1z"/></svg></span>
               <div class="exp-main">
                 <p class="cap">ค่าพลังสะสม</p>
                 <p class="exp-val"><span class="num ld-e" data-study-reward="exp" style="--w:3.6em"></span><span class="unit">EXP</span></p>
@@ -194,7 +155,7 @@
           <section class="card card-amber streak" aria-label="STREAK">
             <p class="streak-label">STREAK</p>
             <div class="streak-row">
-              <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="flameGradStreakHome" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#EA580C"/><stop offset="45%" stop-color="#F97316"/><stop offset="80%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#FDE047"/></linearGradient></defs><path d="M10 2c0 -.88 1.056 -1.331 1.692 -.722c1.958 1.876 3.096 5.995 1.75 9.12l-.08 .174l.012 .003c.625 .133 1.203 -.43 2.303 -2.173l.14 -.224a1 1 0 0 1 1.582 -.153c1.334 1.435 2.601 4.377 2.601 6.27c0 4.265 -3.591 7.705 -8 7.705s-8 -3.44 -8 -7.706c0 -2.252 1.022 -4.716 2.632 -6.301l.605 -.589c.241 -.236 .434 -.43 .618 -.624c1.43 -1.512 2.145 -2.924 2.145 -4.78" fill="url(#flameGradStreakHome)"/><path d="M12 12c.9 1.6 2 2.5 2 4.2a2 2 0 0 1 -4 0c0-1.7 1.1-2.6 2-4.2z" fill="#FFF7ED" opacity="0.85"/></svg>
+              <svg class="px-ico" width="26" height="26" viewBox="0 0 8 8" aria-hidden="true"><path fill="#EA580C" d="M3 0h1v1h-1zM3 1h2v1h-2zM2 2h3v1h-3zM6 2h1v1h-1zM1 3h6v1h-6zM1 4h6v1h-6zM0 5h8v1h-8zM0 6h8v1h-8zM1 7h6v1h-6z"/><path fill="#FBBF24" d="M4 4h1v1h-1zM2 5h4v1h-4zM1 6h6v1h-6z"/></svg>
               <span class="num ld-e" data-study-streak="current" style="--w:1.6em"></span><span class="unit">วัน</span>
             </div>
             <p class="streak-note ld-e" data-study-streak="note" style="--w:9em"></p>

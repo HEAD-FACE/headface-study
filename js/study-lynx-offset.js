@@ -21,6 +21,8 @@ export function coveredHeight(rects, viewportHeight) {
     let h = 0;
     for (const r of rects) {
         if (!r || !(r.height > 0)) continue;
+        // แถบที่อยู่ครึ่งบนของจอ (เดสก์ท็อป >= 1024px: #bottom-navbar ย้ายไปเป็นแถบเมนูด้านบน) ไม่ได้บังมุมล่าง
+        if (r.top + r.height <= viewportHeight / 2) continue;
         const covered = viewportHeight - r.top;
         if (covered > 0) h = Math.max(h, Math.min(covered, r.height + 2));
     }

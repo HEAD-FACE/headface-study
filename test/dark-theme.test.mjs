@@ -125,8 +125,9 @@ describe('css/dark.css', () => {
         for (const sel of selectors) for (const part of sel.split(',')) assert.match(part.trim(), /^(:where\(html\[data-theme="dark"\]\)|html\[data-theme="dark"\])/, part);
     });
 
-    test('ครอบคลุมทุกไฟล์ CSS ของ Study (ยกเว้นไฟล์ที่สร้างอัตโนมัติ: dark.css และ skins.css) — เพิ่มไฟล์ใหม่ต้องใส่ใน SOURCES', () => {
-        const all = fs.readdirSync(path.join(root, 'css')).filter((f) => f.endsWith('.css') && f !== 'dark.css' && f !== 'skins.css').sort();
+    // tw.css = Tailwind ที่ build ไว้ (scripts/tailwind.config.cjs): ธีมมืดของคลาส Tailwind อยู่ใน scripts/dark-manual.css
+    test('ครอบคลุมทุกไฟล์ CSS ของ Study (ยกเว้นไฟล์ที่สร้างอัตโนมัติ: dark.css, skins.css และ tw.css) — เพิ่มไฟล์ใหม่ต้องใส่ใน SOURCES', () => {
+        const all = fs.readdirSync(path.join(root, 'css')).filter((f) => f.endsWith('.css') && !['dark.css', 'skins.css', 'tw.css'].includes(f)).sort();
         assert.deepEqual([...SOURCES].sort(), all);
     });
 
