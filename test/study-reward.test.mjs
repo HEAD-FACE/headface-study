@@ -37,12 +37,12 @@ describe('EXP ก่อนเริ่ม', () => {
         for (const r of [null, undefined, { exp: 0 }, { exp: 'x' }]) { assert.equal(expRangeChipsHtml(r), ''); assert.equal(expTagHtml(r), ''); }
         assert.match(expTagHtml({ exp: 10 }), /class="xp-pill cn-xp"[^>]*>[\s\S]*\+10/);
     });
-    test('Quiz: หน้าเริ่มแสดง EXP ขั้นต่ำ/สูงสุดก่อนกดเริ่ม', async () => {
-        const node = { id: 'z1', type: 'quiz', title: 'Quiz', quiz: { available: true, questionCount: 4, passPct: 50 }, progress: { attempts: 0, best: null, last: null, passed: false }, reward: { exp: 37, min: 15, repeat: false } };
-        const quiz = createQuiz({ subject: { id: 'sci' }, lessonNo: 1, node, api: {}, render() {}, applyProgress() {}, nextHref: null, courseHref: 'course.html?s=sci' });
-        assert.match(quiz.html(), /อย่างน้อย \+15 EXP[\s\S]*สูงสุด \+37/);
+    test('Quiz: ไม่มีหน้าเริ่มแล้ว — EXP ขั้นต่ำ/สูงสุดบอกไว้ที่การ์ดของวงกลมก่อนกดเริ่ม', () => {
+        const node = { id: 'z1', type: 'quiz', title: 'Quiz', status: 'now', questionCount: 4, quiz: { available: true, questionCount: 4, passPct: 50 }, progress: { attempts: 0, best: null, last: null, passed: false }, reward: { exp: 37, min: 15, repeat: false } };
+        const h = C.nodeHtml(node, { subjectId: 'sci', lessonNo: 1, index: 0, seq: 0 });
+        assert.match(h, /Quiz • 4 ข้อ[\s\S]*\+15–37 EXP/);
         node.reward = undefined;
-        assert.doesNotMatch(quiz.html(), /EXP/, 'ไม่มีข้อมูล = ไม่แสดง');
+        assert.doesNotMatch(C.nodeHtml(node, { subjectId: 'sci', lessonNo: 1, index: 0, seq: 0 }), /EXP/, 'ไม่มีข้อมูล = ไม่แสดง');
     });
     test('เนื้อหา: มีป้ายเล็กบอก EXP ที่จะได้ตั้งแต่เริ่มอ่าน', () => {
         const node = { id: 'n1', type: 'content', title: 'เรื่อง', pages: [{ title: null, blocks: [{ type: 'paragraph', text: 'ก' }] }, { title: null, blocks: [{ type: 'paragraph', text: 'ข' }] }], progress: { pageReached: 0, completedAt: null }, reward: { exp: 10, min: 10, repeat: false } };

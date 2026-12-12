@@ -35,9 +35,7 @@ async function finishMock(ranking) {
     for (const k of [...params.keys()]) params.delete(k);
     params.set('s', 'sci');
     current = await initMockExam({ api: apiFor(ranking), saveDebounceMs: 20, tickMs: 20 });
-    await wait(0);
-    dom.click({ act: 'start' });
-    await wait(10);
+    await wait(10); // เปิดหน้า = เริ่มสอบทันที
     dom.click({ choice: 'a' });
     dom.click({ act: 'ask-submit' });
     dom.clickOverlay({ act: 'ask-submit' });

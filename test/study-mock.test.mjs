@@ -1,5 +1,5 @@
 // ทดสอบหน้า Mock Exam โหมดข้อมูลจริง (js/study-live-mock.js) ด้วย API จำลองและ DOM จำลอง:
-// เลือกวิชา, เงื่อนไข+ประวัติ, เริ่ม/ทำต่อ, บันทึกอัตโนมัติ, หมดเวลา, ส่ง, สรุปผล, ข้อผิดพลาด
+// เลือกวิชา, เริ่มทันที/ทำต่อ, บันทึกอัตโนมัติ, หมดเวลา, ส่ง, สรุปผล, ข้อผิดพลาด
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom, wait } from './fakeDom.mjs';
@@ -59,7 +59,7 @@ async function open(api, search = '?s=sci') {
 }
 
 const html = () => dom.content.innerHTML;
-const started = async (api) => { await open(api); dom.click({ act: 'start' }); await wait(10); };
+const started = async (api) => { await open(api); await wait(10); };
 
 beforeEach(() => dom.reset());
 afterEach(() => { current?.dispose(); current = null; });
@@ -91,57 +91,30 @@ describe('เลือกวิชา', () => {
     });
 });
 
-describe('เงื่อนไขก่อนสอบและประวัติ', () => {
-    test('แสดงกติกา จำนวนข้อ เวลา คะแนนผ่านที่ยังไม่กำหนด และกติกาดาวตามค่าของระบบ', async () => {
-        await open(fakeApi());
-        const h = html();
-        assert.match(h, /3 ข้อ/);
-        assert.match(h, /20 นาที/);
-        assert.match(h, /ยังไม่กำหนด/);
-        assert.match(h, /โบนัสเพิ่มสูงสุด 25%/);
-        assert.match(h, /ดาวคิดจากเปอร์เซ็นต์ที่ตอบถูก \(ตอบถูกหมดได้ 10 ดาว\)/);
-        assert.match(h, /อีก 30 EXP เมื่อทำข้อสอบเสร็จ \(แม้ไม่ถูกสักข้อ\) ทำซ้ำได้ แต่ได้ EXP ครึ่งเดียว/);
-        assert.match(h, /แพลน HEADFACE\+ และ MAX มีโจทย์ข้อพิเศษ/);
-        assert.match(h, /เริ่มทำข้อสอบ/);
-        assert.doesNotMatch(h, /ทำต่อข้อสอบที่ค้างไว้/);
+describe('เริ่มทันที (ไม่มีหน้าเงื่อนไขก่อนสอบ)', () => {
+    test('เปิดหน้า → ขอเริ่มทันที ระหว่างรอเป็นโครงเปล่า แล้วขึ้นข้อแรกพร้อมตัวจับเวลา', async () => {
+        let release;
+        const gate = new Promise((r) => { release = r; });
+        const api = fakeApi();
+        const real = api.startMock;
+        api.startMock = async () => { await gate; return real(); };
+        await open(api);
+        assert.match(html(), /sk-wrap/, 'ระหว่างรอ = โครงเปล่า');
+        assert.doesNotMatch(html(), /data-act="start"/);
         assert.equal(dom.el.pageTitle.textContent, 'Mock Exam ประจำวิชา');
         assert.equal(dom.el.eyebrow.textContent, 'Mock Exam • วิทยาศาสตร์');
         assert.equal(dom.el.backLink.href, 'course.html?s=sci');
+        release();
+        await wait(10);
+        assert.equal(api.calls.filter((c) => c[0] === 'start').length, 1);
+        assert.match(html(), /ข้อ 1\/3/);
     });
-    test('บอก EXP ขั้นต่ำ/สูงสุดและดาวสูงสุดก่อนเริ่มสอบ (ทำซ้ำได้ครึ่งเดียวตามที่ Backend คำนวณ)', async () => {
-        const info = baseInfo();
-        info.mock.reward = { min: 30, max: 50, repeat: false };
-        await open(fakeApi({ getMockInfo: async () => info }));
-        assert.match(html(), /class="facts"[\s\S]*อย่างน้อย \+30 EXP[\s\S]*สูงสุด \+50[\s\S]*ดาวสูงสุด 10/);
-        assert.doesNotMatch(html(), /ทำซ้ำ ได้ครึ่งเดียว/);
-        info.mock.reward = { min: 15, max: 25, repeat: true };
-        await open(fakeApi({ getMockInfo: async () => info }));
-        assert.match(html(), /อย่างน้อย \+15 EXP[\s\S]*สูงสุด \+25[\s\S]*ทำซ้ำ ได้ครึ่งเดียว/);
-    });
-    test('แพลนที่ได้ข้อพิเศษเห็นข้อความของตัวเอง; ถ้าตั้งโบนัสเวลาเป็น 0 ไม่พูดถึงโบนัส', async () => {
-        const info = baseInfo();
-        info.mock.advanced.unlocked = true;
-        info.mock.stars.timeBonusPct = 0;
-        await open(fakeApi({ getMockInfo: async () => info }));
-        assert.match(html(), /แพลนของคุณได้โจทย์ข้อพิเศษเพิ่ม/);
-        assert.doesNotMatch(html(), /โบนัสเพิ่มสูงสุด/);
-    });
-    test('ประวัติ: ผลล่าสุดก่อน, เทียบกับครั้งก่อน, หมดเวลาและดาวของแต่ละครั้ง', async () => {
-        const history = [
-            { attemptId: 'ma_1', status: 'expired', startedAt: 1, submittedAt: 2, correct: 2, total: 5, percent: 40, secondsUsed: 1200, starsEarned: 2 },
-            { attemptId: 'ma_2', status: 'submitted', startedAt: 1, submittedAt: 1, correct: 4, total: 5, percent: 80, secondsUsed: 600, starsEarned: 5 },
-        ];
-        await open(fakeApi({ getMockInfo: async () => baseInfo({ history, deltaVsPrevious: -40, best: { percent: 80, attemptId: 'ma_2' } }) }));
-        const h = html();
-        assert.match(h, /2\/5 ข้อ[\s\S]*หมดเวลา[\s\S]*2 ดาว/);
-        assert.match(h, /4\/5 ข้อ/);
-        assert.match(h, /▼ -40%/);
-        assert.match(h, /เริ่มทำข้อสอบอีกครั้ง/);
-    });
-    test('มีข้อสอบค้างอยู่ → บอกว่าเวลายังเดิน และปุ่มเป็น "ทำต่อ"', async () => {
-        await open(fakeApi({ getMockInfo: async () => baseInfo({ active: { attemptId: 'ma_abcdefghij', deadlineAt: Date.now() + 5000 } }) }));
-        assert.match(html(), /ยังทำไม่เสร็จ — เวลาเดินต่อตามกำหนดเดิม/);
-        assert.match(html(), /ทำต่อข้อสอบที่ค้างไว้/);
+    test('มีข้อสอบค้างอยู่ → Backend คืนชุดเดิม ทำต่อได้ทันที', async () => {
+        const api = fakeApi({ getMockInfo: async () => baseInfo({ active: { attemptId: 'ma_abcdefghij', deadlineAt: Date.now() + 5000 } }) });
+        await open(api);
+        await wait(10);
+        assert.equal(api.calls.filter((c) => c[0] === 'start').length, 1);
+        assert.match(html(), /ข้อ 1\/3/);
     });
     test('ชุดข้อสอบยังไม่เปิด → ไม่มีปุ่มเริ่ม', async () => {
         const info = baseInfo();
@@ -366,32 +339,33 @@ describe('ทำข้อสอบ', () => {
 
     test('เริ่มไม่ได้ (ไม่มีสิทธิ์) → ข้อความจาก Backend ในหน้าเงื่อนไข กดใหม่ได้', async () => {
         await open(fakeApi({ startMock: async () => { throw new StudyApiError('FEATURE_FORBIDDEN', 403, 'แพลนของคุณยังไม่มีสิทธิ์ใช้ส่วนนี้'); } }));
-        dom.click({ act: 'start' });
         await wait(10);
         assert.match(html(), /role="alert">แพลนของคุณยังไม่มีสิทธิ์ใช้ส่วนนี้/);
-        assert.doesNotMatch(html(), /data-act="start"[^>]* disabled/);
+        assert.match(html(), /data-act="start"><span>ลองใหม่/);
         assert.equal(dom.winListeners.beforeunload?.length || 0, 0);
     });
 
-    test('กดเริ่มซ้ำระหว่างรอ → ขอเริ่มครั้งเดียว', async () => {
+    test('กดลองใหม่ซ้ำระหว่างรอ → ขอเริ่มครั้งเดียว', async () => {
+        let fail = true;
         const api = fakeApi();
+        const real = api.startMock;
+        api.startMock = async () => { if (fail) { fail = false; throw new StudyApiError('NETWORK', 0, 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'); } return real(); };
         await open(api);
+        await wait(10);
         dom.click({ act: 'start' }); dom.click({ act: 'start' }); dom.click({ act: 'start' });
         await wait(10);
         assert.equal(api.calls.filter((c) => c[0] === 'start').length, 1);
     });
 
-    test('ทำอีกครั้งจากหน้าผล → กลับเงื่อนไขพร้อมข้อมูลประวัติใหม่', async () => {
-        let info = baseInfo();
-        const api = fakeApi({ getMockInfo: async () => info });
+    test('ทำอีกครั้งจากหน้าผล → เริ่มชุดใหม่ทันที', async () => {
+        const api = fakeApi();
         await started(api);
         dom.click({ act: 'ask-submit' });
         dom.clickOverlay({ act: 'submit' });
         await wait(20);
-        info = baseInfo({ history: [{ attemptId: 'ma_abcdefghij', status: 'submitted', startedAt: 1, submittedAt: 2, correct: 2, total: 3, percent: 67, secondsUsed: 125, starsEarned: 7 }] });
         dom.click({ act: 'retry' });
         await wait(10);
-        assert.match(html(), /ประวัติการสอบ[\s\S]*2\/3 ข้อ/);
-        assert.match(html(), /เริ่มทำข้อสอบอีกครั้ง/);
+        assert.equal(api.calls.filter((c) => c[0] === 'start').length, 2);
+        assert.match(html(), /ข้อ 1\/3/);
     });
 });

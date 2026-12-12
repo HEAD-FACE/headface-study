@@ -70,12 +70,13 @@ describe('เปิดกิจกรรมตามชนิด', () => {
         assert.equal(dom.el.view.toggled['has-abar'], true, 'หน้าสรุปมีแถบปุ่มของตัวเอง');
     });
 
-    test('Quiz: แสดงหน้าเริ่มของชุดนั้น และไม่มีกิจกรรมถัดไปก็กลับเส้นทางเรียน', async () => {
-        const api = fakeApi(quizNode);
+    test('Quiz: เปิดหน้าแล้วเริ่มชุดนั้นทันที (ไม่มีหน้าแนะนำก่อนเริ่ม)', async () => {
+        const QS = [{ id: 'q1', n: 1, topic: 'ก', text: 'โจทย์แรก', media: [], choices: [{ id: 'a', text: 'ก' }, { id: 'b', text: 'ข' }] }];
+        const api = fakeApi(quizNode, { startQuiz: async (s, no, id) => { api.calls.push(['startQuiz', s, no, id]); return { attempt: { id: 'qa_abcdefghij', questions: QS } }; } });
         await open(api, '?s=sci&l=2&n=sci-z1');
-        assert.match(html(), /Quiz ชุด 1/);
-        assert.match(html(), /3 ข้อ/);
-        assert.match(html(), /data-act="quiz-start"/);
+        assert.deepEqual(api.calls.at(-1), ['startQuiz', 'sci', 2, 'sci-z1']);
+        assert.match(html(), /<span class="qcount">1\/1<\/span>/);
+        assert.doesNotMatch(html(), /data-act="quiz-start"/);
         assert.equal(dom.el.pageTitle.textContent, 'Quiz ชุด 1');
     });
 

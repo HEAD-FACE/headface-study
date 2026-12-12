@@ -2,11 +2,11 @@
  * js/study-live-quiz.js — Quiz หนึ่งชุด (วงกลม 1 วงบนเส้นทางเรียน) โหมดข้อมูลจริง
  *
  * ตรวจคำตอบที่ Backend ทั้งหมด: หน้านี้ไม่เคยได้เฉลยก่อนตอบ ตอบทีละข้อแล้ว Backend ส่งเฉลยของข้อนั้นกลับมา
- * และส่งผลสรุปทั้งชุดหลังกดส่ง ตัวนี้จึงแค่แสดงผลและเรียก API ตามลำดับ intro → ถามทีละข้อ → ผลสรุปทีละหน้า
+ * และส่งผลสรุปทั้งชุดหลังกดส่ง ตัวนี้จึงแค่แสดงผลและเรียก API ตามลำดับ เริ่มทันทีเมื่อเปิดหน้า (open) → ถามทีละข้อ → ผลสรุปทีละหน้า
  * โจทย์มีภาพ/วิดีโอประกอบได้ (media) และตัวเลือกมีภาพได้ (choice.image)
  *
  * ให้อยากทำต่อ: ตอบถูก = เด้ง + ดาวกระจาย + "+N EXP" ลอยขึ้น ตัวนับ EXP ขยับ (และบอกเมื่อถึงเกณฑ์ผ่าน);
- * ตอบผิด = สั่นเบา ๆ และ "เฉลย + เหตุผล" ขึ้นทันทีใต้ข้อ (ในแถบล่าง เห็นโดยไม่ต้องเลื่อน); ก่อนเริ่มบอก EXP ขั้นต่ำ/สูงสุด
+ * ตอบผิด = สั่นเบา ๆ และ "เฉลย + เหตุผล" ขึ้นทันทีใต้ข้อ (ในแถบล่าง เห็นโดยไม่ต้องเลื่อน); EXP ขั้นต่ำ/สูงสุดบอกไว้ที่การ์ดบนเส้นทางเรียน
  * จบชุด: หน้าสรุปทีละหน้า (คะแนน → ทบทวนข้อที่ผิดทีละข้อ → EXP ที่ได้ → เลื่อนเลเวล) ดู study-result.js
  * หน้าแก้เฉพาะจุดที่เปลี่ยน (study-dom.js): data-key = มุมมอง (intro / ข้อที่ N / ผลสรุป)
  */
@@ -16,7 +16,7 @@ import { choiceLabel } from './study-format.js';
 import { questionMediaHtml } from './study-media.js';
 import { answerHtml, applyAction, emptyPick, formatOf, isPartial, isReady, keyLine, partialLine, stemHtml, toAnswer } from './study-qformats.js';
 import { burst, confetti, floatText, pop, shake } from './study-fx.js';
-import { expRangeChipsHtml } from './study-reward.js';
+import { skeletonHtml } from './study-live-common.js';
 import { countAll, createResultFlow, reviewStepHtml, rewardSteps, scoreStepHtml } from './study-result.js';
 
 const messageOf = (err) => (err instanceof StudyApiError ? err.message : 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
@@ -59,23 +59,22 @@ export function createQuiz({ subject, lessonNo, node, api, render, applyProgress
     /** EXP ที่แสดงระหว่างทำ: ทำซ้ำได้ครึ่งเดียว (ตอนจบมีหน้าที่บอกยอดจริงเสมอ) */
     const shownExp = (n) => (s.repeat ? Math.floor(n / 2) : n);
 
-    // ───── intro ─────
+    // ───── ก่อนเริ่ม ─────
+    // ไม่มีหน้าแนะนำแล้ว: เปิดหน้า = เริ่มชุดทันที (การ์ดบนเส้นทางเรียนบอกจำนวนข้อ/EXP ไว้แล้ว)
+    // ระหว่างรอโจทย์แสดงโครงเปล่า; หน้านี้เหลือไว้เฉพาะเมื่อเริ่มไม่สำเร็จ (ลองใหม่) หรือชุดยังไม่มีโจทย์
     function introHtml() {
-        const { best, attempts, passed } = node.progress;
-        const available = node.quiz.available;
-        const pass = passPct();
-        return `<section class="rblock intro" data-key="intro">
-          <span class="intro-tile" aria-hidden="true">🧠</span>
+        if (s.busy) return `<div data-key="intro-load">${skeletonHtml()}</div>`;
+        if (!node.quiz.available) {
+            return `<section class="rblock intro" data-key="intro">
           <h2>${esc(node.title || 'Quiz')}</h2>
-          ${available ? `<div class="facts">
-            <span class="chip chip-g">${node.quiz.questionCount} ข้อ</span>
-            <span class="chip chip-g">${pass === null || pass === undefined ? 'ทำครบ = ผ่าน' : `ผ่าน ≥ ${pass}%`}</span>
-            ${passed ? '<span class="chip chip-amber">ผ่านแล้ว ✓</span>' : ''}
-            ${best ? `<span class="chip chip-amber">ดีที่สุด ${best.correct}/${best.total}</span>` : ''}
-          </div>
-          ${node.reward ? `<div class="facts">${expRangeChipsHtml(node.reward)}</div>` : ''}` : '<p class="note">Quiz ชุดนี้ยังไม่มีโจทย์</p>'}
+          <p class="note">Quiz ชุดนี้ยังไม่มีโจทย์</p>
+          <a class="btn btn-lg btn-block btn-line" href="${esc(courseHref)}"><span>กลับไปเส้นทางเรียน</span></a>
+        </section>`;
+        }
+        return `<section class="rblock intro" data-key="intro">
+          <h2>${esc(node.title || 'Quiz')}</h2>
           ${errorBox()}
-          ${available ? `<button type="button" class="btn btn-lg btn-block" data-act="quiz-start"${s.busy ? ' disabled' : ''}><span>${s.busy ? 'กำลังเตรียมโจทย์...' : attempts ? 'ทำ Quiz อีกครั้ง' : 'เริ่มทำ Quiz'}</span>${s.busy ? '' : ICON.next(14)}</button>` : ''}
+          <button type="button" class="btn btn-lg btn-block" data-act="quiz-start"><span>ลองใหม่</span>${ICON.next(14)}</button>
         </section>`;
     }
 
@@ -165,11 +164,12 @@ export function createQuiz({ subject, lessonNo, node, api, render, applyProgress
         }
     }
 
-    const start = () => run(async () => {
+    /** focus = ย้ายโฟกัสไปเนื้อหา (เมื่อผู้ใช้กดเอง); เริ่มเองตอนเปิดหน้าไม่ย้าย ไม่งั้นเบราว์เซอร์วาดกรอบโฟกัสรอบทั้งหน้า */
+    const start = (focus = true) => run(async () => {
         const { attempt } = await api.startQuiz(subject.id, lessonNo, node.id);
         s = { ...fresh(), phase: 'q', attempt, dir: 1, repeat: !!(attempt.reward && attempt.reward.repeat) };
         window.scrollTo(0, 0);
-    }, true);
+    }, focus);
 
     const check = () => {
         const q = s.attempt.questions[s.i];
@@ -208,6 +208,8 @@ export function createQuiz({ subject, lessonNo, node, api, render, applyProgress
     };
 
     return {
+        /** เปิดหน้า = เริ่มชุดทันที (ไม่มีหน้าแนะนำก่อนเริ่ม) */
+        open() { if (node.quiz && node.quiz.available && s.phase === 'intro' && !s.attempt) start(false); },
         hasAbar: () => s.phase === 'q' || s.phase === 'result',
         html() {
             return s.phase === 'intro' ? introHtml() : s.phase === 'result' ? s.flow.html() : questionHtml();
