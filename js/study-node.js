@@ -121,6 +121,6 @@ export async function initNode({ api = studyApi } = {}) {
     }
 
     draw();
-    if (controller.open) controller.open(); // Practice โหลดโจทย์ครั้งแรกเมื่อเปิดหน้า
+    if (controller.open) controller.open(); // Practice โหลดโจทย์ครั้งแรก / Quiz เริ่มชุดทันทีเมื่อเปิดหน้า
     return { node, controller };
 }

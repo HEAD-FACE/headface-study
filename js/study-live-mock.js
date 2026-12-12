@@ -1,28 +1,24 @@
 /**
  * js/study-live-mock.js — หน้า Mock Exam (โหมดข้อมูลจริง) สัญญา: docs/study-api-contract.md หัวข้อ 2.8
  *
- * ขั้น: เลือกวิชา (ถ้าไม่มี ?s=) → เงื่อนไข+ประวัติ → ทำข้อสอบ (จับเวลา, ติดธง, ข้อทั้งหมด) → สรุปผล+เฉลย
+ * ขั้น: เลือกวิชา (ถ้าไม่มี ?s=) → เริ่มทันที (ไม่มีหน้าเงื่อนไขก่อนสอบ) → ทำข้อสอบ (จับเวลา, ติดธง, ข้อทั้งหมด) → สรุปผล+เฉลย
  * เวลา/การตรวจ/ดาวเป็นของ Backend ทั้งหมด หน้านี้แค่แสดง: เวลาที่เหลือคำนวณจาก deadlineAt ของ server (ไม่เชื่อนาฬิกาเครื่อง)
  * บันทึกคำตอบอัตโนมัติระหว่างสอบ ปิดแท็บแล้วกลับมาทำต่อได้ และเมื่อหมดเวลา Backend ส่งคำตอบที่ทำไว้ให้เอง
  */
 import { studyApi, StudyApiError } from './study-api.js';
 import { $, esc, params, content, view, ICON, notFound, setTheme, focusView, abar } from './study-ui.js';
-import { formatClock, formatThaiDate } from './study-format.js';
-import { SUBJECT_ID_RE, courseUrl, failure, loading, mockUrl, messageOf } from './study-live-common.js';
+import { formatClock } from './study-format.js';
+import { SUBJECT_ID_RE, courseUrl, failure, loading, mockUrl, messageOf, skeletonHtml } from './study-live-common.js';
 import { questionMediaHtml } from './study-media.js';
 import { answerHtml, applyAction, emptyPick, hasAnswer, parseNumber, sanitizePick, stemHtml, toAnswer, formatOf } from './study-qformats.js';
 import { burst, confetti } from './study-fx.js';
 import { patchHtml } from './study-dom.js';
-import { expRangeChipsHtml } from './study-reward.js';
 import { countAll, createResultFlow, reviewStepHtml, rewardSteps, scoreStepHtml, starsStepHtml } from './study-result.js';
 import { hasRankMove, playRankUp, rankStepHtml } from './study-ranking.js';
 
 const SAVE_RETRY_MS = 5000;
 const AUTO_SUBMIT_RETRY_MS = 5000;
 
-const deltaHtml = (d) => (d === null || d === undefined
-    ? '<span class="delta same">ครั้งแรก</span>'
-    : `<span class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : 'same'}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${d}%</span>`);
 
 // ============================================================
 // เลือกวิชา
@@ -115,40 +111,21 @@ export async function initMockExam({ api = studyApi, saveDebounceMs = 1000, tick
     const snapshot = () => ({ answers: Object.fromEntries(attempt.questions.filter((q) => picks[q.id] !== undefined).map((q) => [q.id, savable(q, picks[q.id])])), flags: [...flags] });
     const answeredCount = () => (attempt ? attempt.questions.filter((q) => savable(q, picks[q.id]) !== null).length : 0);
 
-    // ───── เงื่อนไขก่อนสอบ ─────
+    // ───── ก่อนสอบ ─────
+    // ไม่มีหน้าเงื่อนไขก่อนสอบแล้ว: เปิดหน้า = เริ่ม (หรือทำต่อชุดที่ค้าง — Backend คืนชุดเดิมพร้อมเวลาเดิม) ทันที
+    // ระหว่างรอแสดงโครงเปล่า; หน้านี้เหลือไว้เฉพาะเมื่อเริ่มไม่สำเร็จ (ลองใหม่) หรือชุดยังไม่เปิดให้สอบ
     function introView() {
+        if (busy) return `<div data-key="intro-load">${skeletonHtml()}</div>`;
         const m = info.mock;
-        const rows = info.history.map((h, idx) => `<li class="hist-i"><span class="n">${info.history.length - idx}</span><div class="d">${h.correct}/${h.total} ข้อ<small>${esc(formatThaiDate(h.submittedAt))} • ใช้เวลา ${formatClock(h.secondsUsed)}${h.status === 'expired' ? ' • หมดเวลา' : ''} • ${h.starsEarned} ดาว</small></div><span class="s">${h.percent}%</span></li>`).join('');
-        const cmp = info.deltaVsPrevious === null ? '' : `<p class="cap" style="margin-top:8px">เทียบกับครั้งก่อน: ${deltaHtml(info.deltaVsPrevious)}</p>`;
-        const active = info.active;
-        const activeNote = active ? `<div class="note warn" role="status">คุณมีข้อสอบที่ยังทำไม่เสร็จ — เวลาเดินต่อตามกำหนดเดิม กด "ทำต่อ" เพื่อกลับไปทำ</div>` : '';
-        const startLabel = busy ? 'กำลังเตรียมข้อสอบ...' : active ? 'ทำต่อข้อสอบที่ค้างไว้' : info.history.length ? 'เริ่มทำข้อสอบอีกครั้ง' : 'เริ่มทำข้อสอบ';
-        // ข้อความยาว (กติกา / ประวัติ) พับเก็บไว้ในหัวข้อที่กดเปิดเมื่อต้องการ — หน้าแรกมีแค่ชื่อ ตัวเลขสำคัญ และปุ่มเริ่ม
-        const fold = (key, title, inner) => `<details class="fold" data-key="${key}"><summary><span>${title}</span><i>${ICON.down(18)}</i></summary><div>${inner}</div></details>`;
-        return `<div data-key="intro">
-          <section class="rblock" style="margin-top:14px">
+        const head = `<section class="rblock" style="margin-top:14px">
             <div style="display:flex;align-items:center;gap:12px"><span class="sc-tile" aria-hidden="true" style="background:#fff;border:1.5px solid var(--bd);border-radius:14px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:26px">${esc(subject.emoji || '📘')}</span><div><p class="cap">${esc(subject.eyebrow || '')}</p><h2 class="rh" style="font-size:18px;line-height:26px">${esc(m.title || `Mock Exam ประจำวิชา${subject.title}`)}</h2></div></div>
-          </section>
-          ${m.available ? `<div class="info-grid" aria-label="รายละเอียดข้อสอบ">
-            <div class="info"><span class="tile tile-sky">${ICON.doc(20)}</span><div><b>${m.questionCount} ข้อ</b><span class="l">จำนวนข้อ</span></div></div>
-            <div class="info"><span class="tile tile-amber">${ICON.clock(20)}</span><div><b>${m.durationMin} นาที</b><span class="l">เวลาทำข้อสอบ</span></div></div>
-            <div class="info"><span class="tile tile-teal">${ICON.list(20)}</span><div><b>เลือกตอบ</b><span class="l">รูปแบบคำถาม</span></div></div>
-            <div class="info"><span class="tile tile-rose">${ICON.star(20)}</span><div><b>${m.passMarkPct === null ? 'ยังไม่กำหนด' : `${m.passMarkPct}%`}</b><span class="l">คะแนนผ่าน</span></div></div>
-          </div>
-          <div class="facts" style="margin-top:12px">${expRangeChipsHtml(m.reward)}${m.stars && m.stars.max ? `<span class="chip chip-amber">${ICON.star(13)} ดาวสูงสุด ${m.stars.max}</span>` : ''}</div>
-          ${fold('rules', 'เงื่อนไขก่อนเริ่มสอบ', `<ul class="rules">
-              <li>${ICON.info(18)}<span>ระหว่างสอบจะไม่แสดงเฉลย ดูเฉลยและคำอธิบายได้หลังส่งข้อสอบ</span></li>
-              <li>${ICON.info(18)}<span>จับเวลาถอยหลังตามเวลาของระบบ เมื่อหมดเวลาระบบจะส่งคำตอบที่ทำไว้ให้อัตโนมัติ คำตอบถูกบันทึกระหว่างทำ ปิดหน้าแล้วกลับมาทำต่อได้ (เวลายังเดินอยู่)</span></li>
-              <li>${ICON.info(18)}<span>ติดธงข้อที่ยังไม่แน่ใจ และกลับมาแก้คำตอบได้ก่อนส่ง</span></li>
-              <li>${ICON.info(18)}<span>ทำซ้ำได้ ผลของทุกครั้งถูกเก็บในประวัติเพื่อเปรียบเทียบพัฒนาการ</span></li>
-              <li>${ICON.info(18)}<span>ดาวคิดจากเปอร์เซ็นต์ที่ตอบถูก${m.stars.max ? ` (ตอบถูกหมดได้ ${m.stars.max} ดาว)` : ''}${m.stars.timeBonusPct > 0 ? ` และมีโบนัสเพิ่มสูงสุด ${m.stars.timeBonusPct}% ของดาวที่ได้ ถ้าส่งเร็วกว่าเวลาที่กำหนด` : ''} ตอบผิดหมดไม่ได้ดาว</span></li>
-              ${m.exp !== undefined ? `<li>${ICON.star(18)}<span>ได้ EXP จากข้อที่ตอบถูก และอีก ${m.exp} EXP เมื่อทำข้อสอบเสร็จ (แม้ไม่ถูกสักข้อ) ทำซ้ำได้ แต่ได้ EXP ครึ่งเดียว</span></li>` : ''}
-              ${m.advanced.unlocked ? `<li>${ICON.star(18)}<span>แพลนของคุณได้โจทย์ข้อพิเศษเพิ่มในชุดข้อสอบ</span></li>` : `<li>${ICON.star(18)}<span>แพลน HEADFACE+ และ MAX มีโจทย์ข้อพิเศษเพิ่มในชุดข้อสอบ</span></li>`}
-            </ul>`)}` : '<p class="empty-p">ชุดข้อสอบของวิชานี้ยังไม่เปิดให้ทำ เมื่อพร้อมจะแจ้งที่นี่</p>'}
-          ${info.history.length ? fold('history', `ประวัติการสอบ (${info.history.length})`, `<ul class="hist">${rows}</ul>${cmp}`) : ''}
-          ${activeNote}
+          </section>`;
+        if (!m.available) {
+            return `<div data-key="intro">${head}<p class="empty-p">ชุดข้อสอบของวิชานี้ยังไม่เปิดให้ทำ เมื่อพร้อมจะแจ้งที่นี่</p></div>`;
+        }
+        return `<div data-key="intro">${head}
           ${error ? `<p class="errbox" role="alert">${esc(error)}</p>` : ''}
-          ${m.available ? abar(`<button type="button" class="btn btn-lg btn-orange" data-act="start"${busy ? ' disabled' : ''}><span>${startLabel}</span>${busy ? '' : ICON.next(14)}</button>`) : ''}
+          ${abar(`<button type="button" class="btn btn-lg btn-orange" data-act="start"><span>ลองใหม่</span>${ICON.next(14)}</button>`)}
         </div>`;
     }
 
@@ -268,7 +245,7 @@ export async function initMockExam({ api = studyApi, saveDebounceMs = 1000, tick
         window.removeEventListener('beforeunload', guard);
     }
 
-    function enterRun(data) {
+    function enterRun(data, focus = true) {
         attempt = data.attempt;
         resumed = !!data.resumed;
         clockOffset = data.serverNow - Date.now();
@@ -284,12 +261,13 @@ export async function initMockExam({ api = studyApi, saveDebounceMs = 1000, tick
         bar.innerHTML = `<span class="timer" role="timer" aria-label="เวลาที่เหลือ">${ICON.clock(18)}<span id="timer">${formatClock(remainingSec())}</span></span>`;
         timerId = setInterval(paintTimer, tickMs);
         window.scrollTo(0, 0);
-        render({ focus: true });
+        render({ focus });
         paintTimer();
     }
 
-    async function start() {
-        if (busy) return;
+    /** focus = ย้ายโฟกัสไปข้อแรก (เมื่อผู้ใช้กดเอง); เริ่มเองตอนเปิดหน้าไม่ย้าย ไม่งั้นเบราว์เซอร์วาดกรอบโฟกัสรอบทั้งหน้า */
+    async function start(focus = true) {
+        if (busy || stage === 'run') return; // กำลังสอบอยู่แล้ว: ไม่เริ่มซ้ำ (ตัวจับเวลาเดิมจะค้าง)
         busy = true;
         error = null;
         render();
@@ -302,7 +280,7 @@ export async function initMockExam({ api = studyApi, saveDebounceMs = 1000, tick
             return render();
         }
         busy = false; // ก่อนวาดหน้าสอบ: ถ้ายังเป็น true ปุ่มตัวเลือกจะถูกวาดแบบกดไม่ได้
-        enterRun(data);
+        enterRun(data, focus);
     }
 
     function finish(r) {
@@ -383,7 +361,7 @@ export async function initMockExam({ api = studyApi, saveDebounceMs = 1000, tick
     function render({ focus = false } = {}) {
         patchHtml(content, stage === 'intro' ? introView() : stage === 'run' ? runView() : resultView());
         qdir = 0;
-        view.classList.toggle('has-abar', (stage === 'intro' && info.mock.available) || stage === 'run' || stage === 'result');
+        view.classList.toggle('has-abar', (stage === 'intro' && info.mock.available && !busy) || stage === 'run' || stage === 'result');
         // แถบล่างสูงไม่เท่ากัน: เว้นที่ท้ายหน้าตามความสูงจริง
         const abarEl = typeof content.querySelector === 'function' ? content.querySelector('.abar') : null;
         if (view.style && typeof view.style.setProperty === 'function') view.style.setProperty('--abar-h', abarEl ? `${abarEl.offsetHeight}px` : '0px');
@@ -391,13 +369,14 @@ export async function initMockExam({ api = studyApi, saveDebounceMs = 1000, tick
         if (focus) focusView();
     }
 
-    async function backToIntro() {
+    /** "ทำข้อสอบอีกครั้ง" หลังดูผล: เริ่มชุดใหม่ทันที */
+    function restart() {
         stage = 'intro';
         result = null;
         attempt = null;
+        info.active = null;
         window.scrollTo(0, 0);
-        try { info = await api.getMockInfo(key); } catch (_) { /* ใช้ข้อมูลเดิม: ประวัติอาจยังไม่มีครั้งล่าสุด */ }
-        render({ focus: true });
+        return start();
     }
 
     // ───── เหตุการณ์ ─────
@@ -405,7 +384,7 @@ export async function initMockExam({ api = studyApi, saveDebounceMs = 1000, tick
         if (stage === 'result' && flow && flow.handleClick(e)) return;
         const act = e.target.closest('[data-act]')?.dataset.act;
         if (act === 'start') return start();
-        if (act === 'retry') return backToIntro();
+        if (act === 'retry') return restart();
         if (stage !== 'run' || !attempt) return;
         const q = attempt.questions[i];
         if (act === 'flag') {
@@ -460,6 +439,7 @@ export async function initMockExam({ api = studyApi, saveDebounceMs = 1000, tick
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlay(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) save(); });
 
-    render();
+    // เปิดหน้า = เริ่มสอบทันที (ชุดที่ค้างอยู่ Backend คืนชุดเดิม เวลาเดินต่อตามเดิม)
+    if (info.mock.available) start(false); else render();
     return { dispose() { stopTimers(); closeOverlay(); } }; // ใช้ในเทสต์เพื่อไม่ให้ตัวจับเวลาค้าง
 }

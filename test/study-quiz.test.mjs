@@ -1,4 +1,4 @@
-// ทดสอบตัวควบคุม Quiz หนึ่งชุด (js/study-live-quiz.js) ด้วย API จำลอง: ลำดับ intro → ถามทีละข้อ → ผลคะแนน,
+// ทดสอบตัวควบคุม Quiz หนึ่งชุด (js/study-live-quiz.js) ด้วย API จำลอง: เริ่มทันที → ถามทีละข้อ → ผลคะแนน,
 // ข้อผิดพลาดจาก Backend, การกดซ้ำ, ภาพ/วิดีโอในโจทย์ และการไม่ให้เฉลยหลุดก่อนตอบ
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,30 +69,46 @@ beforeEach(() => {
     renders = 0;
 });
 
-describe('intro', () => {
-    test('บอกชื่อชุด จำนวนข้อและเกณฑ์ผ่าน และยังไม่มีโจทย์', () => {
-        const html = make(fakeApi()).html();
-        assert.match(html, /Quiz ชุด 1/);
-        assert.match(html, /2 ข้อ/);
-        assert.match(html, /ผ่าน ≥ 50%/);
-        assert.doesNotMatch(html, /เรียนจบทุกเนื้อหา|<p class="note"/, 'ไม่มีประโยคอธิบายยาว ๆ (ข้อความน้อยที่สุด)');
-        assert.match(html, /data-act="quiz-start"/);
-        assert.doesNotMatch(html, /qtext|data-choice/);
+describe('เริ่มทันที (ไม่มีหน้าแนะนำก่อนเริ่ม)', () => {
+    test('open() เริ่มชุดนี้ทันที: ระหว่างรอแสดงโครงเปล่า แล้วขึ้นข้อแรก', async () => {
+        let release;
+        const gate = new Promise((r) => { release = r; });
+        const api = fakeApi({ startQuiz: async (s, no, id) => { api.calls.push(['start', s, no, id]); await gate; return { attempt: { id: 'qa_abcdefghij', questions: QUESTIONS } }; } });
+        const quiz = make(api);
+        quiz.open();
+        assert.match(quiz.html(), /sk-wrap/, 'ระหว่างรอ = โครงเปล่า ไม่มีข้อมูลตัวอย่าง');
+        assert.doesNotMatch(quiz.html(), /data-act="quiz-start"|ข้อ<\/span>/);
+        release();
+        await settle();
+        assert.deepEqual(api.calls[0], ['start', 'sci', 1, 'sci-z1']);
+        assert.match(quiz.html(), /<span class="qcount">1\/2<\/span>/);
     });
-    test('ไม่มีเกณฑ์คะแนน และชุดที่ไม่มีโจทย์', () => {
-        node.quiz.passPct = null;
-        assert.match(make(fakeApi()).html(), /ทำครบ = ผ่าน/);
+    test('ชุดที่ไม่มีโจทย์: open() ไม่เรียก Backend และบอกว่ายังไม่มีโจทย์ พร้อมทางกลับ', () => {
         node.quiz = { available: false, questionCount: 0, passPct: 50 };
-        const html = make(fakeApi()).html();
+        const api = fakeApi();
+        const quiz = make(api);
+        quiz.open();
+        assert.equal(api.calls.length, 0);
+        const html = quiz.html();
         assert.match(html, /Quiz ชุดนี้ยังไม่มีโจทย์/);
+        assert.match(html, /href="course.html\?s=sci"/);
         assert.doesNotMatch(html, /quiz-start/);
     });
-    test('แสดงผลดีที่สุดและล่าสุดเมื่อเคยทำ และเปลี่ยนป้ายปุ่มเป็น "ทำอีกครั้ง"', () => {
-        node.progress = { attempts: 2, best: { correct: 4, total: 5 }, last: { correct: 2, total: 5, at: 1 }, passed: true, passPct: 50 };
-        const html = make(fakeApi()).html();
-        assert.match(html, /ดีที่สุด 4\/5/);
-                assert.match(html, /ผ่านแล้ว/);
-        assert.match(html, /ทำ Quiz อีกครั้ง/);
+    test('เริ่มไม่สำเร็จ: บอกข้อผิดพลาดและมีปุ่มลองใหม่', async () => {
+        const quiz = make(fakeApi({ startQuiz: async () => { throw new StudyApiError('RATE_LIMITED', 429, 'ลองใหม่อีกครั้งภายหลัง'); } }));
+        quiz.open();
+        await settle();
+        const html = quiz.html();
+        assert.match(html, /ลองใหม่อีกครั้งภายหลัง/);
+        assert.match(html, /data-act="quiz-start"><span>ลองใหม่/);
+    });
+    test('open() ซ้ำไม่เริ่มชุดซ้ำ', async () => {
+        const api = fakeApi();
+        const quiz = make(api);
+        quiz.open(); quiz.open();
+        await settle();
+        quiz.open();
+        assert.equal(api.calls.filter((c) => c[0] === 'start').length, 1);
     });
 });
 
@@ -328,7 +344,7 @@ describe('ข้อผิดพลาดและการกดซ้ำ', () =
         click(quiz, { act: 'quiz-start' });
         click(quiz, { act: 'quiz-start' });
         await settle();
-        assert.match(quiz.html(), /กำลังเตรียมโจทย์/);
+        assert.match(quiz.html(), /sk-wrap/);
         assert.equal(api.calls.length, 1);
         release();
         await settle();
