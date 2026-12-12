@@ -13,6 +13,7 @@ import { itemHtml, lockHtml as shortsLockHtml, videoFromUrl, SETTLE_MS, REPORT_M
 import { statusHtml, infoHtml, posterHtml, lockHtml as watchLockHtml, REPORT_MS as WATCH_REPORT_MS } from '../js/study-watch.js';
 import { createTracker } from '../js/video-tracker.js';
 import { YT_STATE, playerVars, loadYouTubeApi, createPlayer, youtubeErrorText } from '../js/yt-player.js';
+import { createHtml5Player, createPlayer as createAnyPlayer, html5ErrorText, playerErrorText, PLAYER_STATE } from '../js/video-player.js';
 import { createStudyApi, StudyApiError } from '../js/study-api.js';
 import { videosEntryHtml } from '../js/study-course.js';
 
@@ -541,3 +542,106 @@ describe('หน้า HTML และการผูกกับ main.js', () =>
         assert.match(read('css/style.css'), /@media \(max-width: 359px\) \{ \.nav-l \{ font-size: 11px;/);
     });
 });
+
+// <video> จำลอง: เก็บ listener ไว้ยิงเหตุการณ์เอง
+function fakeVideoDoc() {
+    const made = [];
+    const doc = {
+        createElement(tag) {
+            const listeners = {};
+            const attrs = {};
+            const v = {
+                tag, listeners, attrs, currentTime: 0, duration: NaN, ended: false, muted: false, error: null, plays: 0, playResult: Promise.resolve(),
+                setAttribute(k, val) { attrs[k] = val; }, removeAttribute(k) { delete attrs[k]; if (k === 'src') this.src = ''; },
+                addEventListener(t, fn) { (listeners[t] ||= []).push(fn); },
+                fire(t) { for (const fn of listeners[t] || []) fn(); },
+                play() { this.plays++; return this.playResult; }, pause() {}, load() {}, remove() { this.removed = true; }
+            };
+            made.push(v);
+            return v;
+        }
+    };
+    const el = { id: 'wtPlayer', className: 'sh-player', replaceWith(n) { this.replacedBy = n; } };
+    return { doc, made, el };
+}
+
+describe('เครื่องเล่นคลิปใน Backblaze B2 (video-player)', () => {
+    const URL_OK = 'https://s3.us-west-004.backblazeb2.com/hf-study/video/sci/a.mp4?X-Amz-Signature=abc';
+
+    test('สร้าง <video> แทนที่ element เดิม (คง id/class) เล่นในหน้า ไม่มีปุ่มดาวน์โหลด แล้วข้ามไปตำแหน่งที่ค้าง', async () => {
+        const { doc, made, el } = fakeVideoDoc();
+        const states = [];
+        const p = createHtml5Player(el, { url: URL_OK, poster: 'https://s3.x/p.jpg', start: 42, autoplay: true, controls: true, onState: (s) => states.push(s) }, { doc });
+        const v = made[0];
+        assert.equal(el.replacedBy, v);
+        assert.equal(v.id, 'wtPlayer');
+        assert.equal(v.className, 'sh-player vp-video');
+        assert.equal(v.src, URL_OK);
+        assert.equal(v.poster, 'https://s3.x/p.jpg');
+        assert.equal(v.playsInline, true);
+        assert.equal(v.controls, true);
+        assert.match(v.attrs.controlslist, /nodownload/);
+        v.duration = 600;
+        v.fire('loadedmetadata');
+        const player = await p;
+        assert.equal(v.currentTime, 42);
+        assert.equal(v.plays, 1, 'autoplay');
+        v.fire('playing'); v.fire('pause'); v.ended = true; v.fire('ended');
+        assert.deepEqual(states, [PLAYER_STATE.PLAYING, PLAYER_STATE.PAUSED, PLAYER_STATE.ENDED]);
+        assert.equal(player.getPlayerState(), PLAYER_STATE.ENDED);
+        assert.equal(player.getDuration(), 600);
+        player.destroy();
+        assert.equal(v.removed, true);
+    });
+
+    test('เล่นเองถูกบล็อก = หยุดรอให้กดเล่น; ปิดเสียง/เปิดเสียงได้; ตำแหน่งที่ค้างเกินความยาวไม่ข้าม', async () => {
+        const { doc, made, el } = fakeVideoDoc();
+        const states = [];
+        const p = createHtml5Player(el, { url: URL_OK, start: 9999, autoplay: true, mute: true, onState: (s) => states.push(s) }, { doc });
+        const v = made[0];
+        v.playResult = Promise.reject(new Error('NotAllowedError'));
+        v.duration = 60;
+        v.fire('loadedmetadata');
+        const player = await p;
+        await new Promise((r) => setTimeout(r, 0));
+        assert.equal(v.currentTime, 0);
+        assert.deepEqual(states, [PLAYER_STATE.PAUSED]);
+        assert.equal(v.muted, true);
+        player.unMute();
+        assert.equal(v.muted, false);
+    });
+
+    test('ไฟล์เปิดไม่ได้: Promise ล้มด้วยรหัส แจ้ง onError และมีข้อความภาษาไทย; ลิงก์ที่ไม่ใช่ https ไม่ถูกเปิด', async () => {
+        const { doc, made, el } = fakeVideoDoc();
+        const codes = [];
+        const p = createHtml5Player(el, { url: URL_OK, onError: (c) => codes.push(c) }, { doc });
+        made[0].error = { code: 4 };
+        made[0].fire('error');
+        await assert.rejects(p, /VIDEO_ERROR_4/);
+        assert.deepEqual(codes, [4]);
+        assert.match(html5ErrorText(4), /ลิงก์อาจหมดอายุ/);
+        await assert.rejects(createHtml5Player(fakeVideoDoc().el, { url: 'javascript:alert(1)' }, { doc }), /BAD_VIDEO_URL/);
+    });
+
+    test('เลือกเครื่องเล่นตามที่เก็บคลิป: b2 = <video>, youtube = YouTube; ข้อความผิดพลาดตามชนิด', async () => {
+        const { doc, made, el } = fakeVideoDoc();
+        const p = createAnyPlayer(el, { source: { type: 'b2', url: URL_OK, posterUrl: 'https://s3.x/p.jpg' } }, { doc });
+        assert.equal(made[0].src, URL_OK);
+        made[0].fire('loadedmetadata');
+        await p;
+        await assert.rejects(createAnyPlayer({}, { source: { type: 'youtube', id: 'bad' } }, { win: {}, doc: {} }), /BAD_VIDEO_ID/);
+        assert.match(playerErrorText({ type: 'youtube' }, 101), /YouTube/);
+        assert.doesNotMatch(playerErrorText({ type: 'b2' }, 2), /YouTube/);
+    });
+
+    test('หน้า Shorts / คลิปยาว ใช้เครื่องเล่นกลาง (ส่ง source ทั้งก้อน ไม่ผูกกับ YouTube)', () => {
+        for (const f of ['js/study-shorts.js', 'js/study-watch.js']) {
+            const src = read(f);
+            assert.match(src, /from '\.\/video-player\.js'/, f);
+            assert.match(src, /source: play\.source/, f);
+            assert.doesNotMatch(src, /play\.source\.id/, f);
+        }
+        assert.match(read('css/videos.css'), /\.vp-video \{[^}]*object-fit: contain/);
+    });
+});
+

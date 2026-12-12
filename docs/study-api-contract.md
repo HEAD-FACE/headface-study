@@ -733,7 +733,7 @@ Streak เก็บที่ตาราง `study_streaks` (แถวเดี�
 |---|---|---|
 | GET | `/videos?subject=&kind=short\|long&offset=&limit=` | `{ videos[], page {offset,limit,total}, subjects[] (มีคลิป + counts), quota }` เฉพาะคลิปที่เผยแพร่ ไม่มีรหัส YouTube |
 | GET | `/videos/:videoId` | `{ video, quota }` |
-| POST | `/videos/:videoId/play` | ตรวจสิทธิ์รายวัน (FREE: Shorts 10 / คลิปยาว 5 ต่อวัน, คลิปเดิมในวันเดียวกันนับครั้งเดียว) → `{ video, source {type:'youtube', id}, resumeAt, counted, quota }` · 429 `FEATURE_QUOTA_EXCEEDED` · 403 `FEATURE_FORBIDDEN` |
+| POST | `/videos/:videoId/play` | ตรวจสิทธิ์รายวัน (FREE: Shorts 10 / คลิปยาว 5 ต่อวัน, คลิปเดิมในวันเดียวกันนับครั้งเดียว) → `{ video, source {type:'b2', url, posterUrl} หรือ {type:'youtube', id}, resumeAt, counted, quota }` · 429 `FEATURE_QUOTA_EXCEEDED` · 403 `FEATURE_FORBIDDEN` · 503 `VIDEO_STORAGE_NOT_READY` (คลิป B2 แต่ Worker ยังไม่ได้ตั้งค่า) |
 | PUT | `/videos/:videoId/progress` body `{ position, ended? }` | `{ progress, completedNow, reward }` · ดูจบ = เครดิต ≥ 90% และถึง 5 วินาทีสุดท้าย (เครดิตต่อรายงาน ≤ เวลาจริง × 2 + 3 วิ) · EXP ที่แอดมินตั้งจ่ายครั้งเดียวตอนดูจบครั้งแรก · 409 `VIDEO_NOT_STARTED` |
 
 - `video.progress = { positionSec, watchedSec, pct, completed, completedAt }`, `video.expEarned` = EXP ที่ได้ไปแล้ว (null = ยังไม่ได้), `quota.short/long = { allowed, limit (null = ไม่จำกัด), used, left }`

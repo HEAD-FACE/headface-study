@@ -5,33 +5,64 @@ API ฝั่งผู้เรียน กฎโควตา/ดูจบ/EXP 
 
 | | |
 |---|---|
-| Backend | `src/study/videoService.js`, เส้นทางใน `src/study/routes.js`, migration `0049_study_videos.sql`, เทสต์ `test/study-videos-test.js` (18 ข้อ) |
-| Frontend | `videos.html` + `js/study-videos.js` (หน้ารวม), `shorts.html` + `js/study-shorts.js` (ฟีด Shorts), `watch.html` + `js/study-watch.js` (คลิปยาว), `js/yt-player.js`, `js/video-tracker.js`, `css/videos.css`, เทสต์ `test/study-videos.test.mjs` |
-| สถานะ | **Preview**: migration 0049 + Worker ขึ้นแล้ว (2026-11-27), หน้าเว็บอยู่บน `test` · **Production: ยังไม่ขึ้น** (ดูข้อ 1 ก่อน) |
+| Backend | `src/study/videoService.js`, `src/study/b2Media.js` (ลิงก์มีลายเซ็นของ B2), เส้นทางใน `src/study/routes.js`, migration `0049_study_videos.sql`, เทสต์ `test/study-videos-test.js`, สคริปต์แปลง+อัปโหลด `scripts/study-video/publish.mjs` |
+| Frontend | `videos.html` + `js/study-videos.js` (หน้ารวม), `shorts.html` + `js/study-shorts.js` (ฟีด Shorts), `watch.html` + `js/study-watch.js` (คลิปยาว), `js/video-player.js` (เลือกเครื่องเล่นตามที่เก็บคลิป), `js/yt-player.js`, `js/video-tracker.js`, `css/videos.css`, เทสต์ `test/study-videos.test.mjs` |
+| สถานะ | **Preview**: migration 0049 + Worker ขึ้นแล้ว (2026-11-27), หน้าเว็บอยู่บน `test` · รองรับ Backblaze B2 แล้วในโค้ด (2026-12-12) รอเจ้าของสร้าง bucket + ใส่ key (ข้อ 1.2) · **Production: ยังไม่ขึ้น** |
 
 ---
 
-## 1. ⚠️ อ่านก่อน: นโยบายของ YouTube
+## 1. ที่เก็บคลิป
 
-ตอนนี้คลิปเก็บบน **YouTube** (ฝังผ่าน YouTube IFrame Player API) ตรวจนโยบายฉบับจริงแล้ว (2026-11-25) พบว่าขัดกับระบบที่ตกลงไว้ 3 เรื่อง:
+**การตัดสินใจ (เจ้าของระบบ, 2026-12-12): เก็บคลิปที่ Backblaze B2** (Cloudflare Stream เกินงบตอนนี้) — คลิปบน YouTube ยังเล่นได้ แต่ไม่ควรใช้กับระบบ EXP/โควตา (ข้อ 1.3)
 
-1. **ห้ามให้รางวัลแก่การดูคลิป** — [Developer Policies](https://developers.google.com/youtube/terms/developer-policies) หัวข้อ *Playback Integrity* ห้าม API Client ให้ incentive/reward แก่ผู้ใช้สำหรับการดูคลิป → **EXP เมื่อดูจบขัดตรง ๆ**
-2. **ห้ามเก็บเงินเพื่อดูคลิปที่ฝัง และห้ามกั้นการดูด้วยเงื่อนไขอื่นนอกจากกดเล่น** (ล็อกอินได้) → โควตา FREE 10/5 ต่อวันที่แพลนเสียเงินดูได้ไม่จำกัด **น่าจะขัด**
-3. **ห้ามวางสิ่งใดทับตัวเล่น และห้ามใช้การแตะบนตัวเล่นสั่งงาน** — [Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality) → หน้า Shorts (ชื่อคลิป ปุ่ม แถบความคืบหน้า และชั้นรับการแตะวางทับวิดีโอ) **ขัด**
+### 1.1 Backblaze B2 ทำงานอย่างไร
 
-ผลที่ตามมาได้ถ้าใช้จริง: YouTube ระงับการฝังคลิปหรือสิทธิ์ใช้ API
+- bucket เป็น **Private**: ไม่มีใครเปิดไฟล์ได้ถ้าไม่มีลิงก์ที่ Worker ลงลายเซ็นให้ (AWS SigV4 presigned URL ผ่าน S3-compatible API ของ B2 — [เอกสาร B2](https://www.backblaze.com/docs/cloud-storage-s3-compatible-api))
+- โครงไฟล์ใน bucket: `video/<ref>.mp4` (คลิป) และ `poster/<ref>.jpg` (ภาพปก) — `<ref>` เช่น `sci/chem-reaction-1` คือค่าที่ใส่ในช่อง `b2` ของคลิป
+- ลิงก์คลิปได้จาก `POST /videos/:id/play` เท่านั้น (หลังตรวจโควตา) อายุ 3 ชั่วโมง + 2 เท่าของความยาวคลิป · ลิงก์ภาพปกอยู่ในการ์ด อายุ 3 วัน (ลงลายเซ็นรายวัน → ที่อยู่เดิมทั้งวัน เบราว์เซอร์เก็บแคชได้)
+- Worker ลงลายเซ็นเอง ไม่เรียก API ของ Backblaze → ไม่เพิ่มเวลารอ ไม่เสียค่า API
+- เครื่องเล่นเป็น `<video>` ของเบราว์เซอร์ (`js/video-player.js`): MP4 H.264/AAC แบบ faststart เล่นได้ทุกเบราว์เซอร์/iOS/Android เลื่อนตำแหน่งได้ด้วย HTTP range ไม่มีอะไรของบริษัทอื่นทับ → EXP / โควตา / หน้า Shorts ใช้ได้ตามกติกาของเรา
+- **ส่งจาก B2 ตรง ไม่ผ่าน Cloudflare CDN** โดยตั้งใจ: เงื่อนไขของ Cloudflare ให้ปิด/จำกัดการใช้ CDN ที่ส่งวิดีโอโดยไม่ได้ซื้อบริการที่เสียเงิน ([Service-Specific Terms](https://www.cloudflare.com/service-specific-terms-application-services/)) — เสี่ยงทั้งโดเมน headface.app
+- ค่าใช้จ่าย ([หน้าราคา B2](https://www.backblaze.com/cloud-storage/pricing), ตรวจ 2026-12-12): พื้นที่ $6.95/TB/เดือน · ส่งข้อมูลฟรีไม่เกิน 3 เท่าของพื้นที่เฉลี่ยต่อเดือน เกินคิด $0.01/GB (≈ $10/TB) · คลิป 720p ประมาณ 10–15 MB ต่อนาทีที่ดู
+- ข้อจำกัด: B2 ไม่มีศูนย์ข้อมูลในเอเชีย (ไฟล์มาจาก US/EU) เริ่มเล่นช้ากว่า CDN เล็กน้อย · ไม่มีการปรับความชัดตามความเร็วเน็ต (ไฟล์เดียว 720p) · เปิดลิงก์ที่ได้จาก `/play` ดูนอกแอปได้จนลิงก์หมดอายุ
 
-**การตัดสินใจ (เจ้าของระบบ, 2026-11-25): ใช้แบบเดิมไปก่อนเพื่อทดสอบบน Preview แล้วตัดสินเรื่องที่เก็บคลิปก่อนขึ้น Production** ทางเลือก:
+### 1.2 ตั้งค่าครั้งแรก (เจ้าของระบบ)
 
-| ทาง | ผล |
-|---|---|
-| **Cloudflare Stream** (แนะนำ) | คลิปอยู่ในบัญชี Cloudflare เดิม อัปโหลดผ่าน Dashboard ได้ ไม่ต้องจัดการ bucket แบบ R2 · ใช้ EXP / โควตา / หน้า Shorts แบบเดิมได้ครบ · ลิงก์เล่นแบบมีลายเซ็น (signed URL) ทำให้เปิดดูนอกแอปไม่ได้และโควตามีผลจริง · ราคา ([หน้าราคา](https://developers.cloudflare.com/stream/pricing/)): พื้นที่ $5/เดือน ต่อ 1,000 นาที (จ่ายล่วงหน้า) + การดู $1 ต่อ 1,000 นาที ไม่มีค่า bandwidth แยก · Backend เตรียมช่อง `source` ไว้แล้ว ต้องเพิ่ม `source='stream'` + เปลี่ยนตัวเล่นฝั่งหน้าเว็บ |
-| YouTube ตามนโยบาย | ตัด EXP จากการดู ตัดโควตารายวัน จัดหน้า Shorts ใหม่ไม่ให้มีอะไรทับวิดีโอ — ยังเก็บความคืบหน้า/ดูต่อ/เครื่องหมายดูจบได้ |
+1. Backblaze → **Buckets → Create a Bucket**: ชื่อเช่น `headface-study-videos`, **Files in Bucket: Private**, Default Encryption ตามสะดวก, Object Lock ปิด — จดค่า **Endpoint** (เช่น `s3.us-west-004.backblazeb2.com`)
+2. **Application Keys → Add a New Application Key** สองอัน (จำกัดเฉพาะ bucket นี้):
+   - `study-worker-read` — Type of Access: **Read Only** → ให้ Worker (ใส่เป็น secret ด้านล่าง)
+   - `study-upload` — **Read and Write** → ใช้บนเครื่องที่อัปโหลด (ไฟล์ `.env.b2`) ไม่ต้องให้ Worker
+   - หน้าเว็บของ Backblaze แสดง applicationKey **ครั้งเดียว** ให้จดไว้
+3. Worker (Backend, โฟลเดอร์ `headface-backend`):
+   - ใส่ `B2_S3_ENDPOINT` และ `B2_BUCKET` ใน `vars` ของ `wrangler.jsonc` (ไม่ใช่ความลับ; Preview ใน `previews.vars`)
+   - ความลับ: `npx wrangler preview secret put B2_KEY_ID --name test` และ `npx wrangler preview secret put B2_APP_KEY --name test` (Production: `npx wrangler secret put …` เมื่อเจ้าของสั่ง)
+   - ยังไม่ตั้ง = คลิปบน B2 ไม่มีภาพปก และกดเล่นได้ `503 VIDEO_STORAGE_NOT_READY` (ไม่นับโควตา)
 
-ข้อจำกัดอื่นของ YouTube (แม้ทำตามนโยบาย):
-- รหัสคลิป YouTube ส่งให้ผู้เรียนหลัง `/play` และรูปปกก็มาจาก `i.ytimg.com/vi/<รหัส>` → ใครตั้งใจหาก็เปิดดูบน YouTube ตรง ๆ ได้ → **โควตาบน YouTube เป็นแค่ "นุ่ม"**
-- คลิปต้องตั้งเป็น **Unlisted** (ไม่แสดงต่อสาธารณะ) — *Private เล่นนอก YouTube ไม่ได้* — และเปิด **Allow embedding**
-- เจ้าของช่องลบ/ปิดคลิปได้ทุกเมื่อ หน้าเว็บจะขึ้น "คลิปนี้ถูกลบหรือตั้งเป็นส่วนตัวบน YouTube แล้ว"
+### 1.3 เพิ่มคลิป: แปลงไฟล์ + อัปโหลด
+
+ในโฟลเดอร์ `headface-backend` บนเครื่องที่มีไฟล์คลิปและ **ffmpeg** (macOS: `brew install ffmpeg`, Windows: `winget install ffmpeg`):
+
+```bash
+# ไฟล์ .env.b2 (อยู่ใน .gitignore ห้าม commit)
+B2_S3_ENDPOINT=s3.us-west-004.backblazeb2.com
+B2_BUCKET=headface-study-videos
+B2_KEY_ID=<keyID ของ study-upload>
+B2_APP_KEY=<applicationKey ของ study-upload>
+```
+
+```bash
+node scripts/study-video/publish.mjs ~/Videos/chem-1.mov --kind long --ref sci/chem-reaction-1
+```
+
+สคริปต์จะ: อ่านความยาว/ขนาด → แปลงเป็น MP4 H.264 High + AAC 96k, ด้านสั้นไม่เกิน 720 (แนวนอน 1280×720, Shorts แนวตั้ง 720×1280), CRF 23 จำกัด 2.5 Mbps, faststart → ทำภาพปก (เฟรมที่ 10% ของคลิป ไม่เกินวินาทีที่ 5) → อัปโหลด `video/<ref>.mp4` + `poster/<ref>.jpg` → พิมพ์ `{ kind, b2, durationSec }` ให้ใส่ใน Admin API (ข้อ 3)
+- `--dry-run` แปลงอย่างเดียว ไม่อัปโหลด (เก็บไฟล์ไว้ที่ `video-out/`) · `--keep <โฟลเดอร์>` เก็บไฟล์ที่แปลงแล้วด้วย · `--crf 26` ไฟล์เล็กลง · `--height 480` ประหยัดเน็ต
+- Shorts ยาวได้ไม่เกิน 180 วินาที (สคริปต์ตรวจให้) · ไฟล์ต่อชิ้นไม่เกิน 5 GB (คลิป 6 ชั่วโมงที่ 720p ประมาณ 3–4 GB)
+- อัปโหลดชื่อ (`--ref`) เดิมซ้ำ = แทนไฟล์เดิม (แก้คลิปได้โดยไม่ต้องแก้ข้อมูลในระบบ — อย่าลืมแก้ `durationSec` ถ้าความยาวเปลี่ยน)
+
+### 1.4 YouTube (แบบเดิม — ไม่แนะนำแล้ว)
+
+ตรวจนโยบายฉบับจริงแล้ว (2026-11-25) ขัดกับระบบ 3 เรื่อง: ห้ามให้รางวัลแก่การดูคลิป ([Developer Policies](https://developers.google.com/youtube/terms/developer-policies) *Playback Integrity*) → EXP ขัด · ห้ามกั้นการดูด้วยเงื่อนไขอื่นนอกจากกดเล่น → โควตารายวันน่าจะขัด · ห้ามวางสิ่งใดทับตัวเล่น ([Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality)) → หน้า Shorts ขัด
+ระบบยังเล่นคลิป YouTube ได้ (ช่อง `youtube`) แต่คลิปใหม่ให้ใช้ `b2` และย้ายคลิปเดิมได้ด้วย `PUT … { "b2": "<ref>" }` (สถานะคงเดิม)
 
 ---
 
@@ -67,16 +98,17 @@ API ฝั่งผู้เรียน กฎโควตา/ดูจบ/EXP 
 | `id` | ไม่ | a-z 0-9 และ `-` ยาว 2–60 ตัว ไม่ใส่ = สร้างให้ `<subjectId>-v-xxxxxxxx` · ซ้ำ = 409 `ALREADY_EXISTS` · แก้ภายหลังไม่ได้ |
 | `kind` | ✔ | `"short"` หรือ `"long"` |
 | `title` | ✔ | 1–200 ตัวอักษร |
-| `youtube` | ✔ | ลิงก์ YouTube แบบไหนก็ได้ (`watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/`, youtube-nocookie) หรือรหัสคลิป 11 ตัว — Backend แยกรหัสให้เอง |
+| `b2` | ✔ (หรือ `youtube`) | ชื่อคลิปใน Backblaze ตามที่สคริปต์อัปโหลดพิมพ์ให้ เช่น `sci/chem-reaction-1` (a-z 0-9 - _ คั่นด้วย / ไม่เกิน 4 ชั้น; ใส่ `video/….mp4` มาก็ได้ Backend ตัดให้) — ใส่ได้อย่างใดอย่างหนึ่งกับ `youtube` |
+| `youtube` | ✔ (หรือ `b2`) | ลิงก์ YouTube แบบไหนก็ได้ (`watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/`, youtube-nocookie) หรือรหัสคลิป 11 ตัว — Backend แยกรหัสให้เอง |
 | `durationSec` | ✔ | ความยาวคลิปเป็นวินาที (จำนวนเต็ม) Shorts 1–180, คลิปยาว 1–21600 · **ต้องตรงกับความยาวจริง** เพราะใช้ตัดสิน "ดูจบ" (Backend ไม่ได้ถาม YouTube) |
 | `exp` | ไม่ (0) | EXP ที่ได้เมื่อดูจบครั้งแรก 0–1000 (0 = ไม่มีรางวัล) |
 | `lessonNo` | ไม่ | เลขบท 1–9999 หรือ `null` |
 | `topic` | ไม่ | หัวข้อสั้น ๆ ไม่เกิน 80 ตัว |
 | `description` | ไม่ | ไม่เกิน 2000 ตัว (ขึ้นบรรทัดใหม่ได้) |
 | `sortNo` | ไม่ (0) | ลำดับในหน้าวิชา (น้อยมาก่อน) 0–100000 · หน้ารวมทุกวิชาเรียงคลิปใหม่สุดก่อน |
-| `thumbnailUrl` | ไม่ | รูปปกของเอง (`https://` เท่านั้น ≤ 500 ตัว) ไม่ใส่ = ใช้รูปของ YouTube |
+| `thumbnailUrl` | ไม่ | รูปปกของเอง (`https://` เท่านั้น ≤ 500 ตัว) ไม่ใส่ = คลิป B2 ใช้ `poster/<ref>.jpg` ที่สคริปต์ทำให้ / คลิป YouTube ใช้รูปของ YouTube |
 
-ช่องผิด → **422 `IMPORT_INVALID`** พร้อม `errors: [{ path, code, message }]` (ข้อความภาษาไทย แสดงใต้ช่องได้เลย) รหัส: `INVALID_ID`, `INVALID_KIND`, `INVALID_TITLE`, `INVALID_YOUTUBE`, `INVALID_DURATION`, `INVALID_EXP`, `INVALID_LESSON_NO`, `INVALID_TOPIC`, `INVALID_DESCRIPTION`, `INVALID_SORT_NO`, `INVALID_URL`
+ช่องผิด → **422 `IMPORT_INVALID`** พร้อม `errors: [{ path, code, message }]` (ข้อความภาษาไทย แสดงใต้ช่องได้เลย) รหัส: `INVALID_ID`, `INVALID_KIND`, `INVALID_TITLE`, `INVALID_B2`, `INVALID_SOURCE` (ใส่ทั้ง b2 และ youtube), `INVALID_YOUTUBE`, `INVALID_DURATION`, `INVALID_EXP`, `INVALID_LESSON_NO`, `INVALID_TOPIC`, `INVALID_DESCRIPTION`, `INVALID_SORT_NO`, `INVALID_URL`
 
 ### 3.2 ขั้นสถานะ
 
@@ -107,8 +139,8 @@ const call = (method, path, body) => fetch(API + path, {
 const created = await call('POST', '/subjects/sci/videos', {
   kind: 'long',
   title: 'ปฏิกิริยาเคมีในชีวิตประจำวัน',
-  youtube: 'https://youtu.be/XXXXXXXXXXX',
-  durationSec: 754,          // 12:34
+  b2: 'sci/chem-reaction-1', // จากสคริปต์อัปโหลด (ข้อ 1.3)
+  durationSec: 754,          // 12:34 — ใช้ค่าที่สคริปต์พิมพ์ให้
   exp: 20,
   lessonNo: 1,
   topic: 'ปฏิกิริยาเคมี',
@@ -157,7 +189,7 @@ await call('PUT', '/subjects/sci/videos/sci-v-1a2b3c4d', { exp: 30 });
 ```
 `quota`: `{ short: { allowed, limit, used, left }, long: { … }, period: 'daily' }` — `limit: null` = ไม่จำกัด (PLUS/MAX)
 
-`/play` ตอบ `{ video, source, resumeAt, counted, quota }` · `/progress` ตอบ `{ progress, completedNow, reward }` โดย `reward = { exp, totals, levelUp }` เฉพาะคำขอที่จ่าย EXP
+`/play` ตอบ `{ video, source, resumeAt, counted, quota }` — `source` = `{ type: 'b2', url, posterUrl }` (ลิงก์ MP4 มีลายเซ็น หมดอายุเอง) หรือ `{ type: 'youtube', id }` · คลิป B2 ขณะที่ Worker ยังไม่ได้ตั้งค่า B2 → `503 VIDEO_STORAGE_NOT_READY` (ไม่นับโควตา) · `/progress` ตอบ `{ progress, completedNow, reward }` โดย `reward = { exp, totals, levelUp }` เฉพาะคำขอที่จ่าย EXP
 
 ข้อผิดพลาด: 429 `FEATURE_QUOTA_EXCEEDED` (`details: { usage, limit, period, kind }`) · 403 `FEATURE_FORBIDDEN` (แพลนปิดฟีเจอร์นี้) · 409 `VIDEO_NOT_STARTED` (รายงานก่อน `/play`) · 400 `BAD_REQUEST` (ตำแหน่งเกินความยาวคลิป +30 วินาที) · 404 `NOT_FOUND` (ไม่มี/ยังไม่เผยแพร่) · 503 `STUDY_NOT_READY` (ยังไม่รัน migration 0049)
 
@@ -193,13 +225,14 @@ await call('PUT', '/subjects/sci/videos/sci-v-1a2b3c4d', { exp: 30 });
 | `shorts.html[?s=วิชา][&v=คลิป]` | หน้าเต็มจอ (พื้นมืดเสมอ, ไม่มีแถบล่าง) | ปัดทีละคลิป เล่นอัตโนมัติแบบปิดเสียง แตะเพื่อเปิดเสียง/หยุด จบแล้วเลื่อนไปคลิปถัดไป เล่นทีละคลิปเดียว |
 | `watch.html?v=คลิป` | หน้ากลุ่มเรียน (แถบหัวลอย) | ภาพปก + ปุ่มเล่น (ยังไม่โหลด YouTube) → เล่นต่อจากเดิม · สถานะ/EXP · ไปเรียนบทที่ n · คลิปอื่นในวิชา · ถ้าเป็น Short จะพาไป shorts.html |
 
-ตัวเล่น: `youtube-nocookie.com`, `rel=0` (ไม่แนะนำคลิปช่องอื่น), `playsinline=1` (iOS), `iv_load_policy=3` · ระหว่างโหลดแสดงโครงเปล่าเท่านั้น ไม่มีข้อมูลตัวอย่าง
+ตัวเล่น: คลิป B2 = `<video>` (playsinline, ไม่มีปุ่มดาวน์โหลด, ความเร็วสูงสุด 2 เท่า = เท่าที่ Backend ให้เครดิต) · คลิป YouTube = `youtube-nocookie.com`, `rel=0` (ไม่แนะนำคลิปช่องอื่น), `playsinline=1` (iOS), `iv_load_policy=3` · ระหว่างโหลดแสดงโครงเปล่าเท่านั้น ไม่มีข้อมูลตัวอย่าง
 
 ---
 
 ## 7. ยังไม่ได้ทำ / ยังไม่ได้ตรวจ
 
 - หน้าจอ Admin (ตกลงให้ทำแค่ API + เอกสาร)
-- ตัดสินเรื่องที่เก็บคลิปก่อนขึ้น Production (ข้อ 1)
-- ยังไม่ได้ลองกับบัญชีจริงบน Preview (ยังไม่มีคลิปจริงในระบบ) — ทดสอบแล้วด้วย Backend ในหน่วยความจำ (เทสต์ 18 ข้อ) และหน้าเว็บจริงกับ API จำลอง + ตัวเล่น YouTube จริงที่ 375px / 320px และ dark mode
+- สร้าง bucket + key ของ Backblaze และใส่ค่าใน Worker (ข้อ 1.2) — โค้ดพร้อมแล้ว ยังไม่ได้ลองกับ bucket จริง
+- ทดสอบแล้ว: ลายเซ็นตรงกับตัวอย่างในเอกสาร AWS · เทสต์ Backend (อัปโหลดจำลอง, 503 เมื่อยังไม่ตั้งค่า, ไม่มีลิงก์คลิปก่อน /play) · สคริปต์แปลงไฟล์จริงด้วย ffmpeg (1080p → 1280×720, แนวตั้ง → 720×1280, faststart) · เล่น MP4 ที่แปลงแล้วใน Chromium ทั้งหน้าคลิปยาว (ดูต่อจากที่ค้าง) และ Shorts (ปิดเสียงอัตโนมัติ) โดยจำลอง API/bucket
+- ยังไม่ได้ลองกับบัญชีจริงบน Preview และ YouTube แบบเดิมทดสอบแล้วที่ 375px / 320px และ dark mode
 - ยังไม่ได้ลองบนมือถือจริง (การปัด, เสียงเปิดอัตโนมัติบน iOS)

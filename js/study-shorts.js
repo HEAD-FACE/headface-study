@@ -8,7 +8,7 @@
  */
 import { studyApi, StudyApiError } from './study-api.js';
 import { esc } from './study-ui.js';
-import { createPlayer, youtubeErrorText, YT_STATE } from './yt-player.js';
+import { createPlayer, playerErrorText, PLAYER_STATE as YT_STATE } from './video-player.js';
 import { createTracker } from './video-tracker.js';
 import { VICON, fmtDuration, subjectFromUrl, videosUrl } from './study-videos.js';
 import { getProfilePageUrl } from './env.js';
@@ -126,14 +126,14 @@ export async function mountShorts({ doc = document, win = window, api = studyApi
         const host = el.querySelector('.sh-player');
         try {
             me.player = await makePlayer(host, {
-                videoId: play.source.id, start: 0, autoplay: true, mute: muted, controls: false,
+                source: play.source, start: 0, autoplay: true, mute: muted, controls: false,
                 onState: (s) => onState(me, s),
-                onError: (code) => { if (active === me) { hint(el, ''); lock.innerHTML = lockHtml('error', { message: youtubeErrorText(code) }); lock.hidden = false; } }
+                onError: (code) => { if (active === me) { hint(el, ''); lock.innerHTML = lockHtml('error', { message: playerErrorText(play.source, code) }); lock.hidden = false; } }
             });
         } catch (_) {
             if (active !== me) return;
             hint(el, '');
-            lock.innerHTML = lockHtml('error', { message: 'โหลดเครื่องเล่น YouTube ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' });
+            lock.innerHTML = lockHtml('error', { message: 'โหลดคลิปไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' });
             lock.hidden = false;
             return;
         }

@@ -7,7 +7,7 @@
  */
 import { studyApi, StudyApiError } from './study-api.js';
 import { esc } from './study-ui.js';
-import { createPlayer, youtubeErrorText, YT_STATE } from './yt-player.js';
+import { createPlayer, playerErrorText, PLAYER_STATE as YT_STATE } from './video-player.js';
 import { createTracker } from './video-tracker.js';
 import { VICON, fmtDuration, longCardHtml, videosUrl } from './study-videos.js';
 import { videoFromUrl } from './study-shorts.js';
@@ -40,7 +40,7 @@ export function infoHtml(v) {
     </section>`;
 }
 
-/** ภาพปก + ปุ่มเล่น (ยังไม่โหลด YouTube จนกว่าจะกด) */
+/** ภาพปก + ปุ่มเล่น (ยังไม่โหลดคลิปจนกว่าจะกด) */
 export function posterHtml(v, resumeSec = 0) {
     const img = safeImg(v.thumbnailUrl);
     return `<button type="button" class="wt-poster" data-act="play" aria-label="${esc(`เล่นคลิป ${v.title}`)}">
@@ -135,17 +135,17 @@ export async function mountWatch({ doc = document, win = window, api = studyApi,
         stage.innerHTML = '<div class="wt-frame"><div id="wtPlayer"></div></div>';
         try {
             player = await makePlayer($('#wtPlayer'), {
-                videoId: play.source.id, start: play.resumeAt || 0, autoplay: true, mute: false, controls: true,
+                source: play.source, start: play.resumeAt || 0, autoplay: true, mute: false, controls: true,
                 onState: (s) => {
                     if (s === YT_STATE.PLAYING) tracker?.start();
                     if (s === YT_STATE.PAUSED) tracker?.pause();
                     if (s === YT_STATE.ENDED) tracker?.ended();
                 },
-                onError: (code) => { stage.innerHTML = lockHtml('error', { message: youtubeErrorText(code) }); player = null; }
+                onError: (code) => { stage.innerHTML = lockHtml('error', { message: playerErrorText(play.source, code) }); player = null; }
             });
         } catch (_) {
             starting = false;
-            if (!player) stage.innerHTML = lockHtml('error', { message: 'โหลดเครื่องเล่น YouTube ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' });
+            if (!player) stage.innerHTML = lockHtml('error', { message: 'โหลดคลิปไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' });
             return;
         }
         starting = false;
