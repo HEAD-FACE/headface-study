@@ -28,7 +28,7 @@ html[data-theme="dark"] [style*="background:#fff;"] { background: #1A2132 !impor
 html[data-theme="dark"] .demo-note[style*="background:#FFF1F2"] { background: #3B1219 !important; color: #FDA4AF !important; }
 
 /* ปุ่มที่เลือกอยู่ในตัวเลือกธีมของหน้าตั้งค่า: ต้องเด่นกว่ารางเล็กน้อยในธีมมืด */
-html[data-theme="dark"] .st-seg button[aria-checked="true"], html[data-theme="dark"] .lk-tab.is-on { background: #2A3A55; color: #6EE7B7; box-shadow: none; }
+:where(html[data-theme="dark"]) .st-seg button[aria-checked="true"], :where(html[data-theme="dark"]) .lk-tab.is-on { background: #2A3A55; color: #6EE7B7; box-shadow: none; }
 /* ไอคอนของหมวด: พื้นเดียวกันทุกอัน สีอ่อนพอให้เห็นบนพื้นมืด (เหมือนเว็บหลัก) */
 html[data-theme="dark"] .st-ic { background: #2A3A55; }
 html[data-theme="dark"] .st-ic.is-violet { color: #C4B5FD; }
@@ -41,4 +41,4 @@ html[data-theme="dark"] .st-ic.is-slate { color: #CBD5E1; }
 html[data-theme="dark"] .st-out, html[data-theme="dark"] .st-logout { color: #FDA4AF; }
 
 /* หน้ากลุ่มเรียน: ชื่อเล็กบนแถบบนและปุ่มขอบ ใช้สีประจำวิชาฉบับพื้นมืด (--strong เข้มเกินไปบนพื้นมืด อ่านไม่ออกโดยเฉพาะธีมนีออน) */
-html[data-theme="dark"] .fbar-e, html[data-theme="dark"] body.flow .btn.btn-line:not([disabled]) { color: var(--strong-t, #6EE7B7); }
+:where(html[data-theme="dark"]) .fbar-e, :where(html[data-theme="dark"]) body.flow .btn.btn-line:not([disabled]) { color: var(--strong-t, #6EE7B7); }

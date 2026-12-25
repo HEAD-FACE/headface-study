@@ -89,6 +89,14 @@ describe('หน้า settings.html', () => {
         }
     });
 
+    test('ธีมมืด: สีเขียวที่ใส่เองใน dark-manual ต้องยอมให้ธีมสีเปลี่ยนได้ (:where = น้ำหนักเท่ากฎของ skins.css ซึ่งมาทีหลัง)', () => {
+        const manual = read('scripts/dark-manual.css');
+        for (const sel of ['.st-seg button[aria-checked="true"]', '.lk-tab.is-on', '.fbar-e', 'body.flow .btn.btn-line:not([disabled])']) {
+            assert.ok(manual.includes(`:where(html[data-theme="dark"]) ${sel}`), sel);
+            assert.ok(read('css/skins.css').includes(`:where(html[data-hf-skin][data-theme="dark"]) ${sel}`), sel);
+        }
+    });
+
     test('ติดตั้งแอป: ซ่อนไว้จนกว่ารู้ว่าไม่ได้เปิดจากแอป และ js/pwa.js มีขั้นตอนของ iOS', () => {
         assert.equal([...page.matchAll(/data-hf-install-section hidden/g)].length, 2);
         assert.match(page, /data-hf-install-steps hidden/);
