@@ -54,8 +54,8 @@ function writeCookie(mode) {
 ## ความเป็นส่วนตัว
 คุกกี้มีแค่คำว่า `light`/`dark` ไม่ผูกกับบัญชีและไม่มีข้อมูลส่วนตัว
 
-## ธีมรางวัล (ทะเลยามเช้า / แสงเหนือ / ราตรีทองคำ) — ทำแล้วทั้งสองฝั่ง
-นักเรียนเลือกธีมที่หน้าโปรไฟล์ของเว็บหลัก แล้วทั้งแอปรวม Study เปลี่ยนสี (`css/skins.css`, สร้างจาก `scripts/gen-skins-css.mjs`)
+## ธีมของแอป (ocean, aurora, gold, neon, xmas, northpole, newyear) — ทำแล้วทั้งสองฝั่ง
+นักเรียนเลือกธีมที่หน้าตั้งค่าของ Study (`settings.html#appearance`) หรือของเว็บหลัก แล้วทั้งแอปรวม Study เปลี่ยนสี (`css/skins.css`, สร้างจาก `scripts/gen-skins-css.mjs`)
 
 | รายการ | ค่า |
 |---|---|
@@ -68,3 +68,23 @@ function writeCookie(mode) {
 ผู้ตัดสินจริงคือเซิร์ฟเวอร์: `js/study-identity.js` อ่าน `theme.key` จาก `GET /api/profile/identity` ทุกครั้งที่เปิดหน้า แล้วแก้คุกกี้ให้ตรง
 (ธีมของ PLUS/MAX หมดไปพร้อมแพลน; คุกกี้มีเวลาหมดแพลนไว้ด้วย หน้าแรกจึงไม่วาดธีมที่หมดสิทธิ์แล้ว)
 เพิ่มธีมใหม่: ใส่ใน `scripts/skin-themes.mjs` (ชุดเดียวกับเว็บหลัก) + `SKINS` ใน `js/theme.js` + `SKIN_KEYS` ใน `js/study-identity.js` แล้วรัน `node scripts/gen-skins-css.mjs`
+
+## หน้าตั้งค่าของ Study (`settings.html`) และคุกกี้ `hf_look`
+หน้าตั้งค่าโครงเดียวกับเว็บหลัก (`js/study-settings-page.js`, `css/settings.css`) เปิดหมวดตรงได้ด้วย `#appearance` `#look` `#plan` `#install` `#account`
+
+| ทำใน Study เอง | ลิงก์ไปเว็บหลัก |
+|---|---|
+| โหมดสว่าง/มืด · ธีม · กรอบรูปและ Badge · แพลนที่ใช้อยู่ · ติดตั้งแอป Study · ออกจากระบบ | แจ้งเตือน LINE · แพ็กเกจ · โควตา LYNX · ใบเสร็จ · โปรไฟล์ · การตั้งค่าอื่น |
+
+ธีม กรอบ และ Badge ใช้ API เดียวกับเว็บหลัก: `GET /api/cosmetics` และ `PUT /api/cosmetics/equip` (`js/study-cosmetics.js`)
+
+เว็บหลักจำตัวตนไว้ 3 นาที จึงต้องรู้ว่าเพิ่งมีการเปลี่ยนที่ Study:
+
+| รายการ | ค่า |
+|---|---|
+| ชื่อคุกกี้ | `hf_look` (production) / `hf_look_beta` (preview และ localhost) |
+| ค่า | เวลาที่เปลี่ยนล่าสุดเป็น ms ไม่มีข้อมูลอื่น อยู่ 10 นาที |
+| ใครเขียน | Study (`HFTheme.markLook` ใน `js/theme.js`) เมื่อบันทึกธีม กรอบ หรือ Badge สำเร็จ |
+| ใครอ่าน | เว็บหลัก (`adoptLook` ใน `js/theme-init.js`): ใหม่กว่าที่จำไว้ = ใช้ธีมจาก `hf_skin` ทันที แล้วถามเซิร์ฟเวอร์ใหม่ |
+
+โหมดสว่าง/มืดยังแยกกันคนละเว็บ (หัวข้อแรกของไฟล์นี้)
