@@ -13,7 +13,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
 const css = read('css/skins.css');
 const KEYS = ['ocean', 'aurora', 'gold', 'neon', 'xmas', 'northpole', 'newyear'];
-const PAGES = ['index.html', 'subject.html', 'progress.html', 'course.html', 'lesson.html', 'mock-exam.html', 'report.html', 'tutor.html'];
+const PAGES = ['index.html', 'subject.html', 'progress.html', 'course.html', 'lesson.html', 'mock-exam.html', 'report.html', 'tutor.html', 'settings.html'];
 const I = await import('../js/study-identity.js');
 
 /** รัน js/theme.js ใน sandbox ที่จำลองเบราว์เซอร์ */

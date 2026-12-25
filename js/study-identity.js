@@ -55,6 +55,13 @@ export function ringTierOf(identity) {
     return { plan_plus: 'plus', plan_max: 'max' }[identity.frame?.key] || 'free';
 }
 
+/** ธีมจากเซิร์ฟเวอร์ → { key, usable_until? } หรือ null ถ้าไม่ใส่/ไม่รู้จัก (usable_until = ของ Limited: หลังเวลานี้ไม่มีใครใส่ได้) */
+export function normalizeTheme(theme) {
+    const key = theme && typeof theme === 'object' ? String(theme.key || '') : '';
+    const until = Number(theme?.usable_until);
+    return SKIN_KEYS.includes(key) ? { key, ...(until > 0 ? { usable_until: until } : {}) } : null;
+}
+
 /** เก็บเฉพาะสิ่งที่หน้าต้องใช้ — รูปต้องเป็น https (หรือ http บน localhost) เท่านั้น */
 export function normalizeIdentity(data) {
     if (!data || typeof data !== 'object' || !data.plan || !data.avatar) return null;
@@ -66,9 +73,7 @@ export function normalizeIdentity(data) {
     };
     // เซิร์ฟเวอร์รุ่นที่รู้จักธีมส่ง theme มาเสมอ (null = ไม่ใส่); รุ่นเก่าไม่มีฟิลด์นี้ → ไม่แตะธีมของหน้า
     if (data.theme !== undefined) {
-        const key = data.theme && typeof data.theme === 'object' ? String(data.theme.key || '') : '';
-        const until = Number(data.theme?.usable_until); // ของ Limited: หลังเวลานี้ไม่มีใครใส่ได้
-        identity.theme = SKIN_KEYS.includes(key) ? { key, ...(until > 0 ? { usable_until: until } : {}) } : null;
+        identity.theme = normalizeTheme(data.theme);
         const ends = Number(data.plan.expires_at);
         identity.plan.expires_at = Number.isFinite(ends) && ends > 0 ? ends : null;
     }
@@ -105,13 +110,7 @@ export function applyIdentity(identity, root = typeof document !== 'undefined' ?
     const tier = planTierOf(identity);
     const src = avatarSrcOf(identity);
     const ring = ringTierOf(identity);
-    root.querySelectorAll('[data-hf-ring]').forEach((host) => {
-        if (host.dataset.plan !== ring) host.dataset.plan = ring;
-        const key = identity.frame?.key || '';
-        if (key && !key.startsWith('plan_')) host.dataset.hfFrame = key; else delete host.dataset.hfFrame;
-        syncArt(host, 'hf-frame-art', identity.frame);
-        syncArt(host, 'hf-badge-art', identity.badge);
-    });
+    root.querySelectorAll('[data-hf-ring]').forEach((host) => paintRing(host, { tier: ring, frame: identity.frame, badge: identity.badge }));
     root.querySelectorAll('img[data-hf-avatar]').forEach((img) => setAvatar(img, src));
     const label = PLAN_LABELS[tier] || '';
     root.querySelectorAll('[data-hf-plan-chip]').forEach((chip) => {
@@ -119,6 +118,15 @@ export function applyIdentity(identity, root = typeof document !== 'undefined' ?
         chip.dataset.plan = tier;
         if (chip.textContent !== label) chip.textContent = label;
     });
+}
+
+/** วาดวงแหวน กรอบ และ badge ลงกล่องรูปหนึ่งกล่อง (รูปบนหัว และตัวอย่างในหน้าตั้งค่า ใช้โค้ดเดียวกัน จึงเห็นตรงกับที่จะได้ใส่จริง) */
+export function paintRing(host, { tier = 'free', frame = null, badge = null } = {}) {
+    if (host.dataset.plan !== tier) host.dataset.plan = tier;
+    const key = frame?.key || '';
+    if (key && !key.startsWith('plan_')) host.dataset.hfFrame = key; else delete host.dataset.hfFrame;
+    syncArt(host, 'hf-frame-art', frame);
+    syncArt(host, 'hf-badge-art', badge);
 }
 
 /** ภาพกรอบ/Badge วางทับรูปโปรไฟล์ (ไม่มีภาพ = เอาออก) */
@@ -186,16 +194,61 @@ export function showPlanBadge(identity, doc = typeof document !== 'undefined' ? 
 }
 
 let started = false;
+let inflight = null; // คำขอแรกของหน้า ระหว่างรอคำตอบ
+let current = null; // ตัวตนล่าสุดที่หน้านี้รู้
+let changes = 0;    // จำนวนครั้งที่ผู้ใช้เพิ่งเปลี่ยนเอง: คำตอบที่ขอไว้ก่อนหน้านั้นเก่ากว่า ห้ามทับ
+
+/** ตัวตนที่หน้านี้รู้ตอนนี้ (null = ยังไม่ได้คำตอบ) */
+export const currentIdentity = () => current;
+
+function adopt(identity, root) {
+    current = identity;
+    applyIdentity(identity, root);
+    try { applySkin(identity); } catch (_) { /* ธีมเป็นเพียงสี: หน้าใช้งานได้ตามปกติ */ }
+    try { document.dispatchEvent(new CustomEvent('study:identity', { detail: identity })); } catch (_) { /* ไม่มี DOM (เทสต์) */ }
+}
+
+/** ใส่กรอบ/badge/ธีมที่เพิ่งเลือกให้เห็นทันที ก่อนเซิร์ฟเวอร์ตอบ — `change` = { frame?, badge?, theme? } (ของจากเซิร์ฟเวอร์ หรือ null = ถอด) */
+export function showLook(change = {}) {
+    if (!current) return null;
+    changes += 1;
+    const next = { ...current };
+    if ('frame' in change) next.frame = normalizeArt(change.frame, 'frame');
+    if ('badge' in change) next.badge = normalizeArt(change.badge, 'badge');
+    if ('theme' in change) next.theme = normalizeTheme(change.theme);
+    adopt(next);
+    return next;
+}
+
+/** ถามเซิร์ฟเวอร์อีกครั้งว่าใส่อะไรอยู่ (หลังบันทึก) */
+export async function refreshIdentity(fetcher) {
+    const at = changes;
+    const identity = await fetchIdentity(fetcher);
+    if (identity && at === changes) adopt(identity);
+    return current;
+}
+
+/** ตัวตนของนักเรียน: ที่รู้แล้ว หรือคำขอที่กำลังเดินอยู่ หรือถามใหม่ (null = ไม่ได้คำตอบ) */
+export async function identityOnce(fetcher) {
+    if (!current && inflight) await inflight;
+    return current || refreshIdentity(fetcher);
+}
 
 /** เรียกครั้งเดียวต่อหน้า: โหลดตัวตนแล้ววาด (แถบหัวอยู่นอก Barba จึงไม่ต้องโหลดซ้ำเมื่อเปลี่ยนหน้า) */
-export async function initIdentity({ fetcher, root } = {}) {
-    if (started) return null;
+export function initIdentity(options) {
+    if (started) return Promise.resolve(null);
     started = true;
+    inflight = firstIdentity(options).finally(() => { inflight = null; });
+    return inflight;
+}
+
+async function firstIdentity({ fetcher, root } = {}) {
     let useFetcher = fetcher;
     if (!useFetcher) {
         const mod = await import('./api-client.js');
         useFetcher = mod.apiFetch;
     }
+    const at = changes;
     const identity = await fetchIdentity(useFetcher);
     if (!identity) {
         // โหลดไม่ได้: ไม่ทิ้งให้เป็น skeleton ค้าง
@@ -203,8 +256,7 @@ export async function initIdentity({ fetcher, root } = {}) {
         started = false;
         return null;
     }
-    applyIdentity(identity, root);
-    try { applySkin(identity); } catch (_) { /* ธีมเป็นเพียงสี: หน้าใช้งานได้ตามปกติ */ }
+    if (at === changes) adopt(identity, root);
     setTimeout(() => { try { showPlanBadge(identity); } catch (_) { /* เพียงลูกเล่น */ } }, BADGE_START_DELAY_MS);
     return identity;
 }

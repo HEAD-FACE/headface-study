@@ -174,3 +174,31 @@ describe('หน้าเว็บ', () => {
         assert.doesNotMatch(readFileSync(new URL('../js/main.js', import.meta.url), 'utf8'), /dicebear/i);
     });
 });
+
+describe('เปลี่ยนธีม/กรอบ/Badge จากหน้าตั้งค่า', () => {
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    test('showLook เห็นทันที คำตอบที่ขอไว้ก่อนแตะไม่ทับของใหม่ และ refreshIdentity หลังบันทึกใช้ของเซิร์ฟเวอร์', async () => {
+        const calls = [];
+        const keep = { document: globalThis.document, CustomEvent: globalThis.CustomEvent, window: globalThis.window };
+        globalThis.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init.detail; } };
+        globalThis.document = { visibilityState: 'hidden', querySelector: () => null, querySelectorAll: () => [], dispatchEvent: (e) => calls.push(e.detail) };
+        globalThis.window = { HFTheme: { setSkin: (key) => { calls.skin = key; return key; } } };
+        try {
+            const reply = (theme) => ({ ok: true, json: async () => ({ ...SERVER('free'), theme: theme ? { key: theme } : null, frame: null, badge: null }) });
+            assert.equal(I.showLook({ theme: { key: 'xmas' } }), null, 'ยังไม่รู้ตัวตน: ไม่มีอะไรให้วาดทับ');
+            const first = I.initIdentity({ fetcher: async () => reply('') });
+            assert.equal(await I.initIdentity({ fetcher: async () => assert.fail('ขอซ้ำ') }), null);
+            assert.equal((await I.identityOnce(async () => assert.fail('ขอซ้ำ'))).plan.id, 'free');
+            await first;
+            let release; const slow = I.refreshIdentity(() => new Promise((r) => { release = () => r(reply('')); }));
+            I.showLook({ theme: { key: 'neon' }, badge: { kind: 'badge', type: 'css', key: 'bell' } });
+            assert.equal(calls.skin, 'neon');
+            assert.equal(I.currentIdentity().badge.key, 'bell');
+            release(); await slow; await settle();
+            assert.equal(I.currentIdentity().theme.key, 'neon', 'คำตอบเก่าต้องไม่ทับสิ่งที่เพิ่งแตะ');
+            await I.refreshIdentity(async () => reply('ocean'));
+            assert.equal(I.currentIdentity().theme.key, 'ocean');
+            assert.equal(calls.at(-1).theme.key, 'ocean');
+        } finally { Object.assign(globalThis, keep); if (!keep.document) delete globalThis.document; if (!keep.window) delete globalThis.window; }
+    });
+});

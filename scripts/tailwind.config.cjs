@@ -1,12 +1,12 @@
-// Tailwind (v3.4.17, the same version cdn.tailwindcss.com served) for the 5 pages that use its classes.
+// Tailwind (v3.4.17, the same version cdn.tailwindcss.com served) for the 6 pages that use its classes.
 // css/tw.css is GENERATED from this file — do not edit it by hand. Regenerate after adding a Tailwind class to
-// index/subject/progress/course/videos.html or to a class string in js/:
+// index/subject/progress/course/videos/settings.html or to a class string in js/:
 //   npx -y tailwindcss@3.4.17 -c scripts/tailwind.config.cjs -i scripts/tailwind.input.css -o css/tw.css --minify
 // (replaces the in-browser Play CDN, which Tailwind says is not for production: it compiled the CSS on every page load)
 module.exports = {
   content: {
     relative: true,
-    files: ['../index.html', '../subject.html', '../progress.html', '../course.html', '../videos.html', '../js/**/*.js'],
+    files: ['../index.html', '../subject.html', '../progress.html', '../course.html', '../videos.html', '../settings.html', '../js/**/*.js'],
   },
   theme: {
     extend: {

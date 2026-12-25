@@ -27,5 +27,15 @@ html[data-theme="dark"] [style*="color:#0369A1"] { color: #7DD3FC !important; }
 html[data-theme="dark"] [style*="background:#fff;"] { background: #1A2132 !important; }
 html[data-theme="dark"] .demo-note[style*="background:#FFF1F2"] { background: #3B1219 !important; color: #FDA4AF !important; }
 
-/* ปุ่มที่เลือกอยู่ในตัวเลือกธีมของหน้าต่างตั้งค่า: ต้องเด่นกว่ารางเล็กน้อยในธีมมืด */
-html[data-theme="dark"] .st-seg button[aria-checked="true"] { background: #2A3A55; color: #6EE7B7; box-shadow: none; }
+/* ปุ่มที่เลือกอยู่ในตัวเลือกธีมของหน้าตั้งค่า: ต้องเด่นกว่ารางเล็กน้อยในธีมมืด */
+html[data-theme="dark"] .st-seg button[aria-checked="true"], html[data-theme="dark"] .lk-tab.is-on { background: #2A3A55; color: #6EE7B7; box-shadow: none; }
+/* ไอคอนของหมวด: พื้นเดียวกันทุกอัน สีอ่อนพอให้เห็นบนพื้นมืด (เหมือนเว็บหลัก) */
+html[data-theme="dark"] .st-ic { background: #2A3A55; }
+html[data-theme="dark"] .st-ic.is-violet { color: #C4B5FD; }
+html[data-theme="dark"] .st-ic.is-rose { color: #FDA4AF; }
+html[data-theme="dark"] .st-ic.is-green { color: #86EFAC; }
+html[data-theme="dark"] .st-ic.is-sky { color: #7DD3FC; }
+html[data-theme="dark"] .st-ic.is-amber { color: #FCD34D; }
+html[data-theme="dark"] .st-ic.is-orange { color: #FDBA74; }
+html[data-theme="dark"] .st-ic.is-slate { color: #CBD5E1; }
+html[data-theme="dark"] .st-out, html[data-theme="dark"] .st-logout { color: #FDA4AF; }

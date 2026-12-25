@@ -1,4 +1,4 @@
-// ธีมมืด + หน้าต่างตั้งค่า (js/theme.js, js/study-settings.js, css/dark.css ที่สร้างจาก scripts/gen-dark-css.mjs)
+// ธีมมืด (js/theme.js, css/dark.css ที่สร้างจาก scripts/gen-dark-css.mjs)
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,14 +6,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { generateDarkCss, mapColor, SOURCES } from '../scripts/gen-dark-css.mjs';
-import { renderSettings } from '../js/study-settings.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const norm = (s) => s.replace(/\r\n/g, '\n');
 
-const PAGES = ['index.html', 'subject.html', 'progress.html', 'course.html', 'lesson.html', 'mock-exam.html', 'report.html', 'tutor.html'];
-const SETTINGS_PAGES = ['index.html', 'subject.html', 'progress.html', 'course.html'];
+const PAGES = ['index.html', 'subject.html', 'progress.html', 'course.html', 'lesson.html', 'mock-exam.html', 'report.html', 'tutor.html', 'settings.html'];
 
 /** รัน js/theme.js ใน sandbox ที่จำลองเบราว์เซอร์ (คุกกี้ localStorage matchMedia ฯลฯ) */
 function loadTheme({ cookie = '', stored = null, dark = false, host = 'study.headface.app', protocol = 'https:' } = {}) {
@@ -175,58 +173,8 @@ describe('หน้าทั้งหมด', () => {
         });
     }
 
-    test('หน้าที่มีปุ่มฟันเฟืองต่อกับหน้าต่างตั้งค่าครบ: data-settings-open, settings.css, study-settings.js (หลัง main.js ไม่จำเป็น แต่ต้องมี)', () => {
-        for (const page of SETTINGS_PAGES) {
-            const html = read(page);
-            assert.match(html, /aria-label="การตั้งค่า"[^>]*data-settings-open/, page);
-            assert.match(html, /href="css\/settings\.css"/, page);
-            assert.match(html, /<script type="module" src="js\/study-settings\.js">/, page);
-        }
-        for (const page of PAGES.filter((p) => !SETTINGS_PAGES.includes(p))) assert.doesNotMatch(read(page), /study-settings/, page);
-    });
-
     test('meta theme-color ยังเป็นสีเขียวตอนสว่าง (theme.js เปลี่ยนเป็นเขียวเข้มตอนมืด)', () => {
         for (const page of PAGES) assert.match(read(page), /<meta name="theme-color" content="#10B981">/, page);
-    });
-});
-
-describe('หน้าต่างตั้งค่า (เนื้อหาเหมือนเว็บหลัก)', () => {
-    const html = renderSettings({ appBase: 'https://beta.headface.app' });
-
-    test('มี 4 หัวข้อเหมือน dashboard ของเว็บหลัก: แจ้งเตือน LINE · ชำระเงิน · ติดตั้งแอป · การแสดงผล', () => {
-        for (const t of ['ตั้งค่าระบบ', 'การแจ้งเตือน (Notifications)', 'ตารางแจ้งเตือนผ่าน LINE', 'แพ็กเกจและการชำระเงิน (Payments)', 'ประวัติการชำระเงินและใบเสร็จ', 'ติดตั้งแอป (Install)', 'การแสดงผล (Appearance)']) assert.ok(html.includes(t), t);
-        for (const c of ['system', 'light', 'dark']) assert.match(html, new RegExp(`data-hf-theme-choice="${c}"`));
-        for (const label of ['ตามเครื่อง', 'สว่าง', 'มืด']) assert.ok(html.includes(label), label);
-        assert.match(html, /aria-checked="false"/);
-    });
-
-    test('ลิงก์ไปหน้าของเว็บหลัก (ตาม environment) ไม่ hard-code โดเมนในไฟล์', () => {
-        assert.match(html, /href="https:\/\/beta\.headface\.app\/notifications\.html"/);
-        assert.match(html, /href="https:\/\/beta\.headface\.app\/payments\.html"/);
-        assert.doesNotMatch(read('js/study-settings.js'), /https?:\/\/[a-z0-9.-]*headface\.app/i);
-        assert.match(read('js/study-settings.js'), /getAppBaseUrl/);
-    });
-
-    test('เป็น dialog ที่ถูกต้อง: role/aria-modal/ชื่อ, ปุ่มปิดมีชื่อ, ปิดด้วยฉากหลัง; ส่วนติดตั้งซ่อนไว้จนกว่า pwa.js จะเปิด', () => {
-        assert.match(html, /role="dialog" aria-modal="true" aria-labelledby="stTitle"/);
-        assert.match(html, /<button type="button" class="st-x" data-settings-close aria-label="[^"]+"/);
-        assert.match(html, /class="st-back" data-settings-close/);
-        assert.match(html, /data-hf-install-section hidden/);
-        assert.match(html, /data-hf-install-steps hidden/);
-    });
-
-    test('ข้อความที่ใส่ในหน้าต่างถูก escape (appBase มาจาก env แต่กันไว้)', () => {
-        const evil = renderSettings({ appBase: '"><img src=x onerror=alert(1)>' });
-        assert.doesNotMatch(evil, /<img src=x/);
-    });
-
-    test('js/pwa.js: ปุ่มติดตั้ง + ขั้นตอนบนเครื่องที่ติดตั้งเองไม่ได้ (iOS) และซ่อนหัวข้อเมื่อติดตั้งแล้ว', () => {
-        const pwa = read('js/pwa.js');
-        assert.match(pwa, /beforeinstallprompt/);
-        assert.match(pwa, /\[data-hf-install\]/);
-        assert.match(pwa, /display-mode: standalone/);
-        assert.match(pwa, /เพิ่มลงในหน้าจอโฮม/);
-        assert.match(pwa, /window\.HFInstall = \{ mode: mode, install: install, refresh: refresh \}/);
     });
 });
 

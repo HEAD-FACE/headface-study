@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
-const PAGES_WITH_BOTTOM_BAR = ['index.html', 'subject.html', 'progress.html', 'course.html', 'report.html'];
+const PAGES_WITH_BOTTOM_BAR = ['index.html', 'subject.html', 'progress.html', 'course.html', 'report.html', 'settings.html'];
 
 describe('ปุ่มกลับ Dashboard ที่แถบล่าง', () => {
     for (const page of PAGES_WITH_BOTTOM_BAR) {

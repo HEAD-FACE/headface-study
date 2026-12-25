@@ -708,12 +708,23 @@ html[data-hf-skin]:has(#star-info-modal[aria-hidden="false"]) #mainBlueBg::befor
 :where(html[data-hf-skin]) .hf-ring-host[data-hf-frame="mint"]::before { background: linear-gradient(135deg, rgb(var(--k-7fd6c2)), #8fb8f0); }
 
 /* ── จาก css/settings.css ── */
-:where(html[data-hf-skin]) .st-h3 { color: rgb(var(--k-047857)); }
-:where(html[data-hf-skin]) .st-link:hover { border-color: rgb(var(--k-6ee7b7)); }
-:where(html[data-hf-skin]) .st-link:focus-visible { border-color: rgb(var(--k-6ee7b7)); }
+:where(html[data-hf-skin]) .st-item:focus-visible { outline: 2px solid rgb(var(--k-10b981)); }
+:where(html[data-hf-skin]) .st-me:focus-visible { outline: 2px solid rgb(var(--k-10b981)); }
+:where(html[data-hf-skin]) .st-up { color: rgb(var(--k-047857)); }
+:where(html[data-hf-skin]) .st-seg button[aria-checked="true"] { color: rgb(var(--k-047857)); }
+:where(html[data-hf-skin]) .st-row:hover { border-color: rgb(var(--k-6ee7b7)); }
+:where(html[data-hf-skin]) .st-row:focus-visible { border-color: rgb(var(--k-6ee7b7)); }
+:where(html[data-hf-skin]) .st-plan { background: rgb(var(--k-ecfdf5)); border: 1px solid rgb(var(--k-a7f3d0)); color: rgb(var(--k-065f46)); }
 :where(html[data-hf-skin]) .st-install-btn { background: rgb(var(--k-047857)); }
 :where(html[data-hf-skin]) .st-steps { background: rgb(var(--k-ecfdf5)); border: 1px solid rgb(var(--k-a7f3d0)); color: rgb(var(--k-065f46)); }
-:where(html[data-hf-skin]) .st-seg button[aria-checked="true"] { color: rgb(var(--k-047857)); }
+:where(html[data-hf-skin]) .lk-tab.is-on { color: rgb(var(--k-047857)); }
+:where(html[data-hf-skin]) .lk-tile:focus-visible { outline: 2px solid rgb(var(--k-10b981)); }
+:where(html[data-hf-skin]) .lk-tile.is-selected { background: rgb(var(--k-ecfdf5)); border-color: rgb(var(--k-10b981)); }
+:where(html[data-hf-skin]) .st-again { color: rgb(var(--k-047857)); }
+@media (min-width: 1024px) {
+  :where(html[data-hf-skin]) .st-nav [aria-current="true"] { background: rgb(var(--k-ecfdf5)); }
+  :where(html[data-hf-skin]) .st-nav .st-item[aria-current="true"] .st-label { color: rgb(var(--k-047857)); }
+}
 
 /* ── จาก css/loading.css ── */
 :where(html[data-hf-skin]) { --ld-accent: rgb(var(--k-10b981)); }
@@ -802,11 +813,19 @@ html[data-hf-skin]:has(#star-info-modal[aria-hidden="false"]) #mainBlueBg::befor
 :where(html[data-hf-skin][data-theme="dark"]) .checks svg { color: rgb(var(--k-62edc2)); }
 :where(html[data-hf-skin][data-theme="dark"]) .btn-done { background: rgb(var(--k-183f2d)); color: rgb(var(--k-90efd4)); border: 2px solid rgb(var(--k-295b44)); box-shadow: 0 4px 0 rgb(var(--k-295b44)); }
 :where(html[data-hf-skin][data-theme="dark"]) .hf-ring-host[data-hf-frame="mint"]::before { background: linear-gradient(135deg, rgb(var(--k-7fd6c2)), #294163); }
-:where(html[data-hf-skin][data-theme="dark"]) .st-h3 { color: rgb(var(--k-7bf0cf)); }
-:where(html[data-hf-skin][data-theme="dark"]) .st-link:hover { border-color: rgb(var(--k-346e57)); }
-:where(html[data-hf-skin][data-theme="dark"]) .st-link:focus-visible { border-color: rgb(var(--k-346e57)); }
-:where(html[data-hf-skin][data-theme="dark"]) .st-steps { background: rgb(var(--k-183f2d)); border: 1px solid rgb(var(--k-295b44)); color: rgb(var(--k-90efd4)); }
+:where(html[data-hf-skin][data-theme="dark"]) .st-up { color: rgb(var(--k-7bf0cf)); }
 :where(html[data-hf-skin][data-theme="dark"]) .st-seg button[aria-checked="true"] { color: rgb(var(--k-7bf0cf)); }
+:where(html[data-hf-skin][data-theme="dark"]) .st-row:hover { border-color: rgb(var(--k-346e57)); }
+:where(html[data-hf-skin][data-theme="dark"]) .st-row:focus-visible { border-color: rgb(var(--k-346e57)); }
+:where(html[data-hf-skin][data-theme="dark"]) .st-plan { background: rgb(var(--k-183f2d)); border: 1px solid rgb(var(--k-295b44)); color: rgb(var(--k-90efd4)); }
+:where(html[data-hf-skin][data-theme="dark"]) .st-steps { background: rgb(var(--k-183f2d)); border: 1px solid rgb(var(--k-295b44)); color: rgb(var(--k-90efd4)); }
+:where(html[data-hf-skin][data-theme="dark"]) .lk-tab.is-on { color: rgb(var(--k-7bf0cf)); }
+:where(html[data-hf-skin][data-theme="dark"]) .lk-tile.is-selected { background: rgb(var(--k-183f2d)); }
+:where(html[data-hf-skin][data-theme="dark"]) .st-again { color: rgb(var(--k-7bf0cf)); }
+@media (min-width: 1024px) {
+  :where(html[data-hf-skin][data-theme="dark"]) .st-nav [aria-current="true"] { background: rgb(var(--k-183f2d)); }
+  :where(html[data-hf-skin][data-theme="dark"]) .st-nav .st-item[aria-current="true"] .st-label { color: rgb(var(--k-7bf0cf)); }
+}
 :where(html[data-hf-skin][data-theme="dark"]) .pod { background: radial-gradient(120% 80% at 50% 0%, #524D19 0%, #163346 46%, rgb(var(--k-183f2d)) 100%); }
 :where(html[data-hf-skin][data-theme="dark"]) .pod-col.is-me .pod-av img { box-shadow: 0 0 0 4px #222D3E, 0 0 0 8px rgb(var(--k-10b981)), 0 6px 14px rgb(var(--k-10b981) / 0.45); }
 :where(html[data-hf-skin][data-theme="dark"]) .pod-col.is-me .pod-name { color: rgb(var(--k-7bf0cf)); }
@@ -828,6 +847,7 @@ html[data-hf-skin]:has(#star-info-modal[aria-hidden="false"]) #mainBlueBg::befor
 :where(html[data-hf-skin][data-theme="dark"]) .cp-vids-go { color: rgb(var(--k-7bf0cf)); }
 :where(html[data-hf-skin][data-theme="dark"]) [style*="color:#047857"] { color: rgb(var(--k-6ee7b7)) !important; }
 :where(html[data-hf-skin][data-theme="dark"]) .st-seg button[aria-checked="true"] { color: rgb(var(--k-6ee7b7)); }
+:where(html[data-hf-skin][data-theme="dark"]) .lk-tab.is-on { color: rgb(var(--k-6ee7b7)); }
 
 /* ══════════ 6. จาก scripts/skins-manual.css ══════════ */
 /* ปรับธีมรางวัลเฉพาะจุดที่การแทนสีอัตโนมัติ (scripts/gen-skins-css.mjs) ทำไม่ได้ — ต่อท้าย css/skins.css ตามลำดับนี้ */

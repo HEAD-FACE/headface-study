@@ -18,6 +18,9 @@
 }
 .hf-ring-host[data-plan="plus"]::before { background: conic-gradient(var(--hf-plus-lt-a), var(--hf-plus-lt-b), var(--hf-plus-lt-c), var(--hf-plus-lt-a)); }
 .hf-ring-host[data-plan="max"]::before { background: conic-gradient(var(--hf-max-lt-a), var(--hf-max-lt-b), var(--hf-max-lt-c), var(--hf-max-lt-b), var(--hf-max-lt-a)); animation-duration: 6s; }
+/* บนพื้นขาว (หน้าตั้งค่า): เฉดเข้มของเว็บหลัก เฉดอ่อนข้างบนมีไว้บนแถบหัวที่เป็นสี */
+.hf-ring-host[data-plan="plus"]:not([data-ring-surface="on-color"])::before { background: conic-gradient(#4f8cff, #8b5cf6, #38bdf8, #4f8cff); }
+.hf-ring-host[data-plan="max"]:not([data-ring-surface="on-color"])::before { background: conic-gradient(#fcd34d, #f59e0b, #b45309, #fcd34d); }
 @keyframes hfRingSpin { to { transform: rotate(360deg); } }
 
 /* กรอบเริ่มต้น กรอบที่เป็นภาพ และ Badge มุมขวาล่าง (สำเนาจาก css/plan-theme.css ส่วนที่ 4 ของเว็บหลัก) */

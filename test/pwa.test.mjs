@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
-const PAGES = ['index.html', 'course.html', 'lesson.html', 'progress.html', 'report.html', 'subject.html', 'mock-exam.html'];
+const PAGES = ['index.html', 'course.html', 'lesson.html', 'progress.html', 'report.html', 'subject.html', 'mock-exam.html', 'settings.html'];
 
 describe('HEADFACE Study PWA', () => {
     const manifest = JSON.parse(read('manifest.webmanifest'));

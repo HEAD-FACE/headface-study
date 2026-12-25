@@ -10,7 +10,7 @@ globalThis.document = { querySelector: () => null, addEventListener() {}, create
 const H = await import('../js/study-hydrate.js');
 const R = await import('../js/study-ranking.js');
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const PAGES = ['index', 'subject', 'progress', 'course', 'lesson', 'mock-exam', 'report'];
+const PAGES = ['index', 'subject', 'progress', 'course', 'lesson', 'mock-exam', 'report', 'settings'];
 
 describe('HTML ก่อนข้อมูลจริงมา: ไม่มีข้อมูลเสมือน', () => {
     test('ไม่มีตัวเลข/ชื่อ/ภาพตัวอย่างหลงเหลือ (EXP, เลเวล, streak, สอบใกล้ถึง, อันดับตัวอย่าง, รูป Felix, "กำลังโหลด...")', () => {

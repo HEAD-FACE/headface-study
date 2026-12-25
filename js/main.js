@@ -9,7 +9,9 @@ const HEADER_HEIGHTS = {
   // หน้าเส้นทางเรียน: ค่าเริ่มต้นก่อนข้อมูลมา (study-course.js ปรับให้พอดีกับส่วนหัวจริงผ่าน window.StudyShell.setHeaderHeight)
   'course': 150,
   // หน้าคลิปสอน: หัวเตี้ยแบบหน้ารายวิชา
-  'videos': 96
+  'videos': 96,
+  // หน้าตั้งค่า
+  'settings': 96
 };
 
 // เดสก์ท็อป (>= 1024px, ตรงกับ @media ใน css/style.css): สถิติของหน้าแรกเรียงแถวเดียว พื้นที่สีเขียวจึงเตี้ยลง
@@ -61,6 +63,7 @@ function getNamespaceFromHref(href) {
   if (!href) return 'home';
   if (href.includes('course.html')) return 'course';
   if (href.includes('videos.html')) return 'videos';
+  if (href.includes('settings.html')) return 'settings';
   if (href.includes('subject.html')) return 'subject';
   if (href.includes('progress.html')) return 'progress';
   if (href.includes('index.html') || href === '/' || href.endsWith('/')) return 'home';
@@ -110,6 +113,13 @@ function updateActiveNav(namespace) {
   });
 }
 
+// ปุ่มฟันเฟืองที่หัวเว็บ: บอกว่ากำลังอยู่หน้าตั้งค่า (หน้านี้ไม่ใช่แท็บของเมนูล่าง)
+function updateSettingsLink(ns) {
+  document.querySelectorAll('[data-settings-link]').forEach((link) => {
+    if (ns === 'settings') link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  });
+}
+
 // ตัวช่วยให้หน้าที่ฝังอยู่ใน Barba ปรับพื้นที่สีเขียวถาวรได้ (ใช้โดย js/study-course.js)
 window.StudyShell = {
   setHeaderHeight(px, seconds = 0.45) {
@@ -137,6 +147,16 @@ function initVideosPageIn(container, url) {
     .then((m) => m.initVideosPage(root, { url }))
     .then((controller) => { root.__videosCtl = controller; })
     .catch((err) => console.error('[Videos] init failed:', err));
+}
+
+// หน้าตั้งค่า: ผูกปุ่มและเติมข้อมูลลง container ที่เพิ่งแสดง (โหลดตรง หรือ Barba สลับเข้ามา)
+function initSettingsPageIn(container, url) {
+  const root = container.matches && container.matches('[data-barba-namespace="settings"]') ? container : container.querySelector && container.querySelector('[data-barba-namespace="settings"]');
+  if (!root) return;
+  import('./study-settings-page.js')
+    .then((m) => m.initSettingsPage(root, { url }))
+    .then((controller) => { root.__settingsCtl = controller; })
+    .catch((err) => console.error('[Settings] init failed:', err));
 }
 
 // Function สำหรับ Initialise ฟีเจอร์ในแต่ละหน้า
@@ -334,6 +354,7 @@ function initPageFeatures(container, url = location.href) {
   document.dispatchEvent(new CustomEvent('study:page', { detail: { container } }));
   initCoursePageIn(container, url);
   initVideosPageIn(container, url);
+  initSettingsPageIn(container, url);
 
   // การ์ดของหน้าหลักทยอยลอยเข้ามาทีละใบ (หน้าเส้นทางเรียนมีแอนิเมชันของตัวเองใน CSS)
   import('./study-fx.js').then((fx) => fx.staggerIn(container.querySelectorAll('.sc, .cc, .card, .exam, .it, .rank'), { delay: 40, ms: 420 })).catch(() => {});
@@ -386,7 +407,8 @@ function updateSharedHeader(ns) {
     'home': { title: 'หน้าแรกการเรียน', badge: '' },
     'subject': { title: 'คลังรายวิชาทั้งหมด', badge: '10 วิชา 🎒' },
     'progress': { title: 'ความคืบหน้า & อันดับ', badge: '🏆 ซีซัน 1' },
-    'videos': { title: 'คลิปสอน', badge: '🎬 Shorts + คลิปยาว' }
+    'videos': { title: 'คลิปสอน', badge: '🎬 Shorts + คลิปยาว' },
+    'settings': { title: 'การตั้งค่า', badge: '' }
   }[ns] || { title: 'หน้าแรกการเรียน', badge: '' };
 
   if (titleEl && titleEl.textContent !== pageInfo.title) {
@@ -707,12 +729,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   updateActiveNav(initialNs);
+  updateSettingsLink(initialNs);
   updateSharedHeader(initialNs);
   initPageFeatures(document);
   initAuth();
 
   // Preload หน้าทั้งหมดลงแคช เพื่อให้ Barba สลับหน้าได้ทันที 0ms ไร้ดีเลย์
-  ['index.html', 'subject.html', 'progress.html', 'videos.html'].forEach(page => {
+  ['index.html', 'subject.html', 'progress.html', 'videos.html', 'settings.html'].forEach(page => {
     fetch(page, { cache: 'force-cache' }).catch(() => {});
   });
 
@@ -725,6 +748,7 @@ document.addEventListener('DOMContentLoaded', () => {
           // หน้าเส้นทางเรียน: ถอดตัวฟังเหตุการณ์ออกก่อนสลับหน้า
           if (data.current.container && data.current.container.__courseCtl) data.current.container.__courseCtl.dispose();
           if (data.current.container && data.current.container.__videosCtl) data.current.container.__videosCtl.dispose();
+          if (data.current.container && data.current.container.__settingsCtl) data.current.container.__settingsCtl.dispose();
           gsap.killTweensOf([
             data.current.container,
             '#mainBlueBg',
@@ -782,6 +806,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           currentNamespace = ns;
           updateActiveNav(ns);
+          updateSettingsLink(ns);
           window.scrollTo(0, 0);
         },
         async enter(data) {

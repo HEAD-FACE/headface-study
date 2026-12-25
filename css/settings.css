@@ -1,45 +1,161 @@
-/* HEADFACE STUDY - หน้าต่าง "ตั้งค่าระบบ" (js/study-settings.js)
-   เนื้อหาเหมือนหน้าต่างตั้งค่าของเว็บหลัก (แจ้งเตือน LINE / การชำระเงิน / ติดตั้งแอป / การแสดงผล) ใช้ร่วมกับ css/style.css
-   ตัวอักษร >= 12px, ปุ่มสูง >= 44px; ธีมมืดสร้างจากไฟล์นี้โดย scripts/gen-dark-css.mjs */
+/* HEADFACE STUDY - หน้าตั้งค่า (settings.html, js/study-settings-page.js) โครงเดียวกับหน้าตั้งค่าของเว็บหลัก
+   มือถือ: รายการหมวด แตะแล้วเปิดทีละหมวด (ปุ่ม "การตั้งค่า" พากลับ) · คอมพิวเตอร์ (1024px ขึ้นไป): รายการซ้าย หมวดที่เปิดขวา
+   ตัวอักษร >= 12px, ปุ่มสูง >= 44px; ธีมมืดและธีมสีสร้างจากไฟล์นี้ (scripts/gen-dark-css.mjs, scripts/gen-skins-css.mjs) */
 
-.st-modal { position: fixed; inset: 0; z-index: 110; display: none; align-items: center; justify-content: center; padding: 16px; }
-.st-modal.is-open { display: flex; }
-.st-back { position: absolute; inset: 0; background: rgba(15, 23, 42, .6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; transition: opacity .3s; }
-.st-card { position: relative; z-index: 1; display: flex; flex-direction: column; width: 100%; max-width: 24rem; max-height: 85vh; overflow: hidden; background: #fff; border-radius: 24px; box-shadow: 0 24px 60px rgba(15, 23, 42, .35); transform: scale(.95); opacity: 0; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
-.st-modal.is-shown .st-back { opacity: 1; }
-.st-modal.is-shown .st-card { transform: none; opacity: 1; }
+.st-wrap { padding: 14px 20px 0; }
 
-.st-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; background: #F8FAFC; border-bottom: 1px solid #F1F5F9; }
-.st-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.st-title-ic { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #E2E8F0; color: #475569; }
-.st-title h2 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; color: #1E293B; }
-.st-x { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #F1F5F9; border-radius: 50%; background: #fff; color: #64748B; box-shadow: 0 1px 2px rgba(15, 23, 42, .08); cursor: pointer; }
-.st-x:hover { background: #F1F5F9; color: #475569; }
+/* ── รายการ ─────────────────────────────────────────────────────────────────── */
+.st-me {
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px; text-align: left; cursor: pointer; font: inherit; color: #1E293B;
+  background: #fff; border: 2px solid #E2E8F0; border-radius: 22px; box-shadow: 0 4px 0 #CBD5E1;
+}
+.st-me-img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #E2E8F0; }
+.st-me-text { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.st-me-name { font-size: 16px; line-height: 22px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-me-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; line-height: 18px; color: #64748B; }
+.st-group { margin: 22px 14px 8px; font-size: 12px; line-height: 18px; font-weight: 700; color: #64748B; }
+.st-list { overflow: hidden; background: #fff; border: 2px solid #E2E8F0; border-radius: 20px; }
+.st-list-end { margin-top: 22px; }
+.st-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; text-align: left; text-decoration: none; font: inherit; cursor: pointer;
+  color: #1E293B; background: transparent; border: 0; border-top: 1px solid #F1F5F9; transition: background-color .15s;
+}
+.st-item[hidden] { display: none; }
+.st-list > .st-item:first-child { border-top: 0; }
+.st-item:hover { background: #F8FAFC; }
+.st-item:focus-visible, .st-me:focus-visible { outline: 2px solid #10B981; outline-offset: -3px; }
+.st-ic { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; }
+.st-ic.is-violet { background: #EDE9FE; color: #6D28D9; }
+.st-ic.is-rose { background: #FFE4E6; color: #BE123C; }
+.st-ic.is-green { background: #DCFCE7; color: #15803D; }
+.st-ic.is-sky { background: #E0F2FE; color: #0369A1; }
+.st-ic.is-amber { background: #FEF3C7; color: #B45309; }
+.st-ic.is-orange { background: #FFEDD5; color: #C2410C; }
+.st-ic.is-slate { background: #F1F5F9; color: #475569; }
+.st-label { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.st-label small { display: block; margin-top: 1px; font-size: 12px; line-height: 18px; font-weight: 500; color: #64748B; }
+.st-chev { flex: none; color: #94A3B8; }
+.st-logout { justify-content: center; min-height: 52px; font-size: 14px; font-weight: 700; color: #E11D48; }
+.st-logout:disabled, .st-out:disabled { opacity: .6; cursor: default; }
 
-.st-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px; }
-.st-sec { margin-bottom: 22px; }
-.st-sec:last-child { margin-bottom: 4px; }
-.st-sec[hidden] { display: none; }
-.st-h3 { margin: 0 0 10px 4px; font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #047857; }
-.st-sec.is-plain .st-h3 { color: #64748B; }
+/* ── หมวดที่เปิด ────────────────────────────────────────────────────────────── */
+.st-up { display: none; align-items: center; gap: 4px; min-height: 44px; margin: -6px 0 6px -6px; padding: 0 12px 0 4px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: #047857; cursor: pointer; }
+.st-pane { display: none; padding: 22px 18px; color: #1E293B; background: #fff; border: 2px solid #E2E8F0; border-radius: 22px; }
+.st-title { margin: 0; font-size: 19px; line-height: 26px; font-weight: 800; }
+.st-title:focus { outline: none; }
+.st-desc { margin: 2px 0 18px; font-size: 13px; line-height: 20px; color: #64748B; }
+.st-sub { margin: 0 0 10px; font-size: 14px; line-height: 20px; font-weight: 700; }
+.st-part { margin-top: 24px; }
+.st-part[hidden] { display: none; }
+.st-part-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.st-says { margin: 0; min-height: 18px; font-size: 12px; line-height: 18px; color: #64748B; }
+p.st-says { margin: 8px 2px; }
+.st-note { margin: 8px 0 0 2px; font-size: 12px; line-height: 18px; color: #64748B; }
 
-.st-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px; text-align: left; background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 14px; color: inherit; text-decoration: none; cursor: pointer; transition: border-color .2s; }
-.st-link:hover, .st-link:focus-visible { border-color: #6EE7B7; }
-.st-link-t { min-width: 0; }
-.st-link-t b { display: block; font-size: 13px; line-height: 20px; font-weight: 700; color: #334155; }
-.st-link-t span { display: block; margin-top: 2px; font-size: 12px; line-height: 18px; color: #64748B; }
-.st-go { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; border: 1px solid #E2E8F0; color: #94A3B8; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
-.st-install-btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 10px; background: #047857; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; }
-.st-steps { margin: 10px 0 0; padding: 12px 14px 12px 32px; border-radius: 14px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 13px; line-height: 22px; }
-.st-steps[hidden] { display: none; }
-.st-steps li + li { margin-top: 2px; }
-
-/* ตัวเลือกธีม (ตามเครื่อง / สว่าง / มืด) */
+/* โหมดสี (ตามเครื่อง / สว่าง / มืด) */
 .st-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid #E2E8F0; border-radius: 14px; background: #F1F5F9; }
-.st-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 10px; background: transparent; color: #64748B; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.st-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 10px; background: transparent; color: #64748B; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color .15s, color .15s; }
 .st-seg button svg { flex: none; }
 .st-seg button[aria-checked="true"] { background: #fff; color: #047857; box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
-.st-note { margin: 8px 0 0 4px; font-size: 12px; line-height: 18px; color: #64748B; }
 
-html.st-lock, html.st-lock body { overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { .st-back, .st-card { transition: none; } }
+/* แถวลิงก์ และแพลนที่ใช้อยู่ */
+.st-rows { display: grid; gap: 10px; }
+.st-facts + .st-rows, .st-plan + .st-rows { margin-top: 14px; }
+.st-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 12px 14px; text-align: left; text-decoration: none; font: inherit; color: #1E293B; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; cursor: pointer; transition: border-color .15s; }
+.st-row:hover, .st-row:focus-visible { border-color: #6EE7B7; }
+.st-row-t { min-width: 0; }
+.st-row-t b { display: block; font-size: 14px; line-height: 20px; font-weight: 700; }
+.st-row-t span { display: block; margin-top: 1px; font-size: 12px; line-height: 18px; color: #64748B; }
+.st-plan { display: grid; gap: 2px; padding: 16px; border-radius: 18px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+.st-plan-t { font-size: 12px; line-height: 18px; font-weight: 600; }
+.st-plan b { font-size: 22px; line-height: 30px; font-weight: 800; }
+.st-plan [data-st-plan="until"] { font-size: 13px; line-height: 20px; }
+.st-install-btn { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 10px; background: #047857; color: #fff; font-size: 13px; font-weight: 700; }
+.st-steps { margin: 10px 0 0; padding: 12px 14px 12px 32px; border-radius: 14px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 13px; line-height: 22px; list-style: decimal; }
+.st-steps[hidden] { display: none; }
+.st-facts { margin: 0; overflow: hidden; border: 1px solid #E2E8F0; border-radius: 16px; }
+.st-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 14px; border-top: 1px solid #F1F5F9; font-size: 14px; line-height: 20px; }
+.st-facts > div:first-child { border-top: 0; }
+.st-facts dt { flex: none; color: #64748B; }
+.st-facts dd { margin: 0; min-width: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.st-out { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 18px; border: 0; border-radius: 14px; background: #FFF1F2; color: #E11D48; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.st-out:hover { background: #FFE4E6; }
+
+/* ── ธีม กรอบรูป และ Badge (แผ่นเดียวกับเว็บหลัก: css/points.css) ─────────────── */
+.lk-hero { display: flex; align-items: center; gap: 20px; padding: 18px; border-radius: 18px; background: #F8FAFC; border: 1px solid #E2E8F0; }
+.lk-hero-art { flex: none; display: inline-flex; width: 84px; height: 84px; }
+.lk-hero-art > .skl { width: 100%; height: 100%; border-radius: 50%; }
+.lk-hero-t { min-width: 0; display: grid; gap: 2px; font-size: 13px; line-height: 20px; color: #64748B; }
+.lk-hero-t b { font-size: 14px; color: #1E293B; }
+.lk-photo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #E2E8F0; }
+.lk-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 14px; background: #F1F5F9; border: 1px solid #E2E8F0; }
+.lk-tab { min-height: 44px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: #64748B; cursor: pointer; }
+.lk-tab.is-on { background: #fff; color: #047857; box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
+.lk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.lk-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 14px 6px 10px; text-align: center; font: inherit; color: #1E293B; cursor: pointer;
+  background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 18px; transition: transform .12s, border-color .2s; -webkit-tap-highlight-color: transparent;
+}
+.lk-tile:active { transform: scale(.97); }
+.lk-tile:focus-visible { outline: 2px solid #10B981; outline-offset: 2px; }
+.lk-tile.is-selected { background: #ECFDF5; border-color: #10B981; }
+.lk-tile.is-locked .lk-preview > :first-child { opacity: .5; }
+.lk-preview { position: relative; display: inline-flex; width: 52px; height: 52px; align-items: center; justify-content: center; margin-bottom: 4px; }
+.lk-preview.is-theme { display: block; width: 100%; height: auto; margin: 0; }
+.lk-tile.is-locked .lk-preview.is-theme > :first-child { opacity: .82; }
+.lk-ic { display: inline-flex; }
+.lk-lock { position: absolute; right: -4px; bottom: -4px; z-index: 4; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: #64748B; }
+.lk-plan { position: absolute; left: 6px; top: 6px; z-index: 4; padding: 0 7px; border-radius: 99px; font-size: 12px; line-height: 18px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #7C3AED, #6D28D9); box-shadow: 0 0 0 1px rgba(255, 255, 255, .3); }
+.lk-plan.is-max { color: #2A1E05; background: linear-gradient(135deg, #F6E3A8, #D4A843); }
+.lk-none { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px dashed #CBD5E1; color: #64748B; }
+.lk-name { max-width: 100%; font-size: 13px; line-height: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.lk-note { min-height: 18px; font-size: 12px; line-height: 18px; color: #64748B; }
+.lk-empty { grid-column: 1 / -1; margin: 6px 2px; font-size: 13px; line-height: 20px; color: #64748B; }
+.st-again { min-height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; font-weight: 700; color: #047857; text-decoration: underline; cursor: pointer; }
+.lk-tile.is-wait { cursor: default; pointer-events: none; }
+.lk-tile.is-wait .lk-preview { border-radius: 50%; }
+.lk-tile.is-wait .lk-preview.is-theme { border-radius: 14px; aspect-ratio: 16 / 11; }
+.lk-tile.is-wait .lk-name { width: 70%; border-radius: 6px; }
+
+/* ธีม: แถวเลื่อนข้างบนมือถือ (เห็นครึ่งแผ่นถัดไป = รู้ว่าเลื่อนได้) เรียงครบทุกแผ่นบนจอกว้าง */
+.sk-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 136px; gap: 8px; margin: 0 -18px; padding: 2px 18px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 18px; scrollbar-width: none; }
+.sk-strip::-webkit-scrollbar { display: none; }
+.sk-tile { scroll-snap-align: start; padding: 8px 8px 10px; }
+.sk-strip > .lk-empty { width: max-content; }
+
+/* มือถือ: รายการ หรือหมวดเดียวที่เปิด (data-st-open บน #settingsRoot) */
+.st-wrap:not([data-st-open=""]) .st-nav { display: none; }
+.st-wrap:not([data-st-open=""]) .st-up { display: inline-flex; }
+.st-wrap:not([data-st-open=""]) { padding-top: 36px; } /* ปุ่ม "การตั้งค่า" อยู่ใต้ขอบโค้งของแถบหัว */
+.st-wrap[data-st-open="appearance"] [data-st-pane="appearance"],
+.st-wrap[data-st-open="look"] [data-st-pane="look"],
+.st-wrap[data-st-open="plan"] [data-st-pane="plan"],
+.st-wrap[data-st-open="install"] [data-st-pane="install"]:not([hidden]),
+.st-wrap[data-st-open="account"] [data-st-pane="account"] { display: block; }
+
+@media (max-width: 359px) {
+  .st-seg button { gap: 4px; font-size: 12px; white-space: nowrap; }
+  .st-seg button svg { width: 14px; }
+  .st-pane { padding: 20px 14px; }
+  .sk-strip { margin: 0 -14px; padding: 2px 14px 6px; scroll-padding: 0 14px; }
+}
+@media (min-width: 640px) {
+  .sk-strip { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin: 0; padding: 2px 0; overflow: visible; }
+  .lk-grid { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
+}
+
+/* คอมพิวเตอร์: เห็นทั้งสองอย่างพร้อมกัน */
+@media (min-width: 1024px) {
+  .st-wrap, .st-wrap:not([data-st-open=""]) { padding-top: 14px; }
+  .st-wrap { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .st-wrap:not([data-st-open=""]) .st-nav { display: block; }
+  .st-wrap:not([data-st-open=""]) .st-up { display: none; }
+  .st-list-end { display: none; }
+  .st-nav [aria-current="true"] { background: #ECFDF5; }
+  .st-nav .st-item[aria-current="true"] .st-label { color: #047857; }
+  .st-nav .st-item[aria-current="true"] .st-label small { color: #64748B; }
+  .st-pane { min-height: 420px; padding: 28px 30px; }
+  .st-title { font-size: 22px; line-height: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .lk-tile, .st-item, .st-row, .st-seg button { transition: none; } .lk-tile:active { transform: none; } }

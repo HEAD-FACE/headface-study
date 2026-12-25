@@ -5,14 +5,14 @@
    และตั้ง 2 attribute ที่ <html>:
      data-theme       = "light" | "dark"                ธีมที่แสดงจริง (css/dark.css ทำงานเมื่อเป็น "dark" เท่านั้น)
      data-theme-mode  = "system" | "light" | "dark"     สิ่งที่ผู้ใช้เลือก
-   ปุ่มใดก็ตามที่มี data-hf-theme-choice="system|light|dark" จะสลับธีมได้ (ตัวเลือกในหน้าต่างตั้งค่า js/study-settings.js)
+   ปุ่มใดก็ตามที่มี data-hf-theme-choice="system|light|dark" จะสลับธีมได้ (ตัวเลือกในหน้าตั้งค่า js/study-settings.js)
 
    ทำไมต้องมีคุกกี้: เว็บหลักเก็บค่าใน localStorage "hf_theme" ซึ่งแยกตามโดเมน (headface.app กับ study.headface.app มองเห็นกันไม่ได้)
    Study จึงเก็บค่าเดียวกันไว้ในคุกกี้ "hf_theme" ของโดเมนแม่ .headface.app ด้วย ให้เว็บหลักอ่านได้เมื่อเว็บหลักเพิ่มโค้ดอ่านคุกกี้นี้
    (ดู docs/theme-sync.md) ลำดับการอ่านที่ Study: คุกกี้ → localStorage → ตามเครื่อง
    ไม่มีข้อมูลส่วนตัวในคุกกี้: มีแค่คำว่า light หรือ dark (ค่า system = ไม่มีคุกกี้)
 
-   ธีมรางวัล (css/skins.css): นักเรียนเลือกธีมที่หน้าโปรไฟล์ของเว็บหลัก แล้วทั้งแอปรวม Study เปลี่ยนสี ไฟล์นี้ใส่ <html data-hf-skin="...">
+   ธีมรางวัล (css/skins.css): นักเรียนเลือกธีมที่หน้าตั้งค่าของ Study หรือเว็บหลัก แล้วทั้งแอปรวม Study เปลี่ยนสี ไฟล์นี้ใส่ <html data-hf-skin="...">
    ก่อนวาดหน้า จากคุกกี้ "hf_skin" (production) / "hf_skin_beta" (preview) ของโดเมนแม่ ที่เว็บหลักและ Study เขียนไว้เมื่อรู้ว่าใส่ธีมอะไร
    ค่า = "<ชื่อธีม>.<เวลาที่แพลนหมดอายุเป็น ms หรือ 0>" (ธีมของ PLUS/MAX ไม่ถูกวาดหลังแพลนหมด) — js/study-identity.js ยืนยันกับเซิร์ฟเวอร์อีกครั้ง
    ไม่มีคุกกี้ / ชื่อธีมที่ไม่รู้จัก = หน้าตาปกติ */
@@ -103,6 +103,15 @@
     } catch (e) { /* คุกกี้ถูกบล็อก: ธีมยังใช้ได้ในหน้านี้ */ }
   }
 
+  /** นักเรียนเพิ่งเปลี่ยนธีม/กรอบ/badge ที่ Study: บอกเว็บหลัก (จำตัวตนไว้ 3 นาที) ว่าของที่จำไว้เก่าแล้ว ให้ถามเซิร์ฟเวอร์ใหม่
+      คุกกี้ "hf_look" / "hf_look_beta" = เวลาที่เปลี่ยน (ms) อยู่ 10 นาที อ่านโดย js/theme-init.js และ js/profile-avatar.js ของเว็บหลัก */
+  function markLook() {
+    try {
+      var secure = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = skinCookieName().replace("skin", "look") + "=" + Date.now() + "; Path=/" + cookieDomain() + "; SameSite=Lax" + secure + "; Max-Age=600";
+    } catch (e) { /* คุกกี้ถูกบล็อก: เว็บหลักรู้เองภายใน 3 นาที */ }
+  }
+
   function paintSkin(key) {
     try {
       if (key) { if (root.getAttribute("data-hf-skin") !== key) root.setAttribute("data-hf-skin", key); }
@@ -172,7 +181,8 @@
     setMode: setMode,
     refreshControls: refreshControls,
     getSkin: function () { return root.getAttribute("data-hf-skin") || ""; },
-    setSkin: setSkin
+    setSkin: setSkin,
+    markLook: markLook
   };
 
   // ตามเครื่องเมื่อผู้ใช้เลือก "system"

@@ -490,7 +490,7 @@ describe('ทางเข้า "คลิปสอนวิชานี้" ใ
 });
 
 describe('หน้า HTML และการผูกกับ main.js', () => {
-    const BAR_PAGES = ['index.html', 'subject.html', 'progress.html', 'course.html', 'report.html', 'videos.html'];
+    const BAR_PAGES = ['index.html', 'subject.html', 'progress.html', 'course.html', 'report.html', 'videos.html', 'settings.html'];
     const navOf = (html) => html.match(/<nav id="bottom-navbar"[\s\S]*?<\/nav>/)[0];
 
     for (const page of BAR_PAGES) {
