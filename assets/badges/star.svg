@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<defs>
+<linearGradient id="f" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#a98bff"/><stop offset="1" stop-color="#5a2ad6"/></linearGradient>
+<linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<circle cx="32" cy="32" r="31" fill="#fff"/>
+<circle cx="32" cy="32" r="27.5" fill="url(#f)"/>
+<circle cx="32" cy="32" r="27.5" fill="url(#l)"/>
+<circle cx="32" cy="32" r="23.6" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2"/>
+<g transform="translate(0 1.2)" opacity=".35"><path fill="#5a2ad6" stroke="#5a2ad6" stroke-width="2.6" stroke-linejoin="round" d="M32 19L35.88 28.26L45.89 29.09L38.28 35.64L40.58 45.41L32 40.2L23.42 45.41L25.72 35.64L18.11 29.09L28.12 28.26Z"/>
+</g>
+<path fill="#fff" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" d="M32 19L35.88 28.26L45.89 29.09L38.28 35.64L40.58 45.41L32 40.2L23.42 45.41L25.72 35.64L18.11 29.09L28.12 28.26Z"/>
+<path fill="#fff" d="M46.4 15.6c.4 2.2 1.2 3 3.4 3.4-2.2.4-3 1.2-3.4 3.4-.4-2.2-1.2-3-3.4-3.4 2.2-.4 3-1.2 3.4-3.4z" opacity=".9"/>
+</svg>

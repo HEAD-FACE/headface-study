@@ -11,3 +11,78 @@ html[data-hf-skin][data-theme="dark"] [class~="bg-[#EEF4F8]"] { background-color
 
 /* ข้อความที่ถูกเลือก และเส้นโฟกัส */
 html[data-hf-skin] ::selection { background: rgb(var(--sk-rgb) / .28); }
+
+/* หน้าคลิปบนมือถือ: หัวข้ออยู่บรรทัดที่สาม ซึ่งตรงกับพื้นหิมะสีขาวของสองธีมนี้พอดี → เลื่อนภาพลงให้หิมะอยู่ใต้ตัวอักษร */
+@media (max-width: 767px) {
+html[data-hf-skin="xmas"]:has([data-barba-namespace="videos"]) #mainBlueBg { background-position: left 55% top 8px, center bottom -26px, 0 0, 0 0; }
+html[data-hf-skin="northpole"]:has([data-barba-namespace="videos"]) #mainBlueBg { background-position: center bottom -26px, center top, 0 0, 0 0; }
+}
+
+/* ───── หน้าคุยกับ AI Tutor และหน้าดูคลิปยาว: โทนของหน้าเขียนเป็น .hue-emerald ที่ <body> (สีของแอป ไม่ใช่สีประจำวิชา) → ใช้สีของธีม ───── */
+html[data-hf-skin] body.tutor-page,
+html[data-hf-skin] body.watch-page { --bg: rgb(var(--k-ecfdf5)); --bd: rgb(var(--k-6ee7b7)); --edge: rgb(var(--k-a7f3d0)); --strong: rgb(var(--k-047857)); --bar: rgb(var(--k-059669)); --chip: rgb(var(--k-d1fae5)); }
+html[data-hf-skin][data-theme="dark"] body.tutor-page,
+html[data-hf-skin][data-theme="dark"] body.watch-page { --bg: rgb(var(--k-183f2d)); --bd: rgb(var(--k-346e57)); --edge: rgb(var(--k-295b44)); --strong-t: rgb(var(--k-7bf0cf)); --bar-t: rgb(var(--k-62edc2)); --chip: rgb(var(--k-1c4a32)); }
+
+/* ───── ลายบนการ์ดวิชา (.sc) และการ์ดเรียนต่อ (.cc) ───── แบบเดียวกับการ์ดการบ้านของเว็บหลัก (css/skins.css ส่วนที่ 6-9)
+   เป็นภาพนิ่ง อยู่ใต้ข้อความ สีพื้นของการ์ด (สีประจำวิชา) ยังเหมือนเดิม */
+/* นีออนซิตี้: มุม HUD สีฟ้าซ้ายบน ชมพูขวาล่าง และแสงนีออนจาง ๆ ใต้การ์ด */
+html[data-hf-skin="neon"] { --nx-c: #0fb7d4; --nx-m: #d93bbd; }
+html[data-hf-skin="neon"][data-theme="dark"] { --nx-c: #22e4ff; --nx-m: #ff4fd8; }
+html[data-hf-skin="neon"] .sc,
+html[data-hf-skin="neon"] .cc {
+  background-image: linear-gradient(var(--nx-c), var(--nx-c)), linear-gradient(var(--nx-c), var(--nx-c)), linear-gradient(var(--nx-m), var(--nx-m)), linear-gradient(var(--nx-m), var(--nx-m));
+  background-repeat: no-repeat;
+  background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px;
+  background-position: left 7px top 7px, left 7px top 7px, right 7px bottom 7px, right 7px bottom 7px;
+}
+html[data-hf-skin="neon"] .sc:not(:active) { box-shadow: 0 3px 0 var(--edge), 0 14px 22px -14px rgb(255 46 196 / .5); }
+html[data-hf-skin="neon"]:not([data-theme="dark"]) .cc { box-shadow: 0 4px 0 #CBD5E1, 0 15px 22px -14px rgb(255 46 196 / .5); }
+html[data-hf-skin="neon"][data-theme="dark"] .cc { box-shadow: 0 4px 0 #2D3C54, 0 15px 24px -14px rgb(255 46 196 / .5); }
+/* คริสต์มาส: ขอบบนเป็นลูกกวาดไม้เท้า */
+html[data-hf-skin="xmas"] .sc,
+html[data-hf-skin="xmas"] .cc {
+  background-image: repeating-linear-gradient(135deg, #d7263d 0 7px, #ffffff 7px 14px);
+  background-repeat: no-repeat; background-size: 100% 3px; background-position: left top;
+}
+html[data-hf-skin="xmas"][data-theme="dark"] .sc,
+html[data-hf-skin="xmas"][data-theme="dark"] .cc { background-image: repeating-linear-gradient(135deg, #e23a50 0 7px, #efe4e4 7px 14px); }
+/* ขั้วโลกเหนือ: แท่งน้ำแข็งเล็ก ๆ ห้อยจากขอบบน */
+html[data-hf-skin="northpole"] .sc,
+html[data-hf-skin="northpole"] .cc { background-image: var(--sk-i4); background-repeat: repeat-x; background-size: 96px 12px; background-position: left top; }
+html[data-hf-skin="northpole"][data-theme="dark"] .sc,
+html[data-hf-skin="northpole"][data-theme="dark"] .cc { background-image: var(--sk-i5); }
+/* ปีใหม่ 2027: กระดาษสีโปรยที่ขอบบน */
+html[data-hf-skin="newyear"] .sc,
+html[data-hf-skin="newyear"] .cc { background-image: var(--sk-i5); background-repeat: repeat-x; background-size: 120px 12px; background-position: left top; }
+
+/* ───── คริสต์มาส: หิมะโปรยหลังเนื้อหาทั้งหน้า ───── เหมือนเว็บหลัก: อยู่ "หลัง" ทุกอย่าง (z-index -1) เห็นเฉพาะช่องว่างระหว่างการ์ด ไม่บังตัวอักษร ไม่รับการแตะ
+   ชั้นนี้เป็นตัวสำรองที่ตกเงียบ ๆ: หน้าที่มีหัวร่วม js/snow.js จะวาดหิมะที่ตอบสนองต่อเมาส์/นิ้วแทน แล้วซ่อนชั้นนี้
+   หน้าที่ต้องใช้สมาธิ (body.flow: ทำข้อ สอบ รายงานผล AI Tutor ดูคลิป) หิมะอยู่นิ่ง ไม่ดึงสายตา */
+html[data-hf-skin="xmas"] body:not(.sh-page)::before {
+  content: ""; position: fixed; left: 0; right: 0; top: -360px; bottom: 0; z-index: -1; pointer-events: none; will-change: transform;
+  background: var(--sk-i5) 0 0 / 360px 360px repeat; animation: hf-sk-snow-page 26s linear infinite;
+}
+html[data-hf-skin="xmas"][data-theme="dark"] body:not(.sh-page)::before { background-image: var(--sk-i6); }
+html[data-hf-skin="xmas"] body.flow::before { animation: none; will-change: auto; }
+@keyframes hf-sk-snow-page { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 360px, 0); } }
+@media (prefers-reduced-motion: reduce) {
+html[data-hf-skin="xmas"] body:not(.sh-page)::before { animation: none; }
+}
+/* สีพื้นอยู่ที่ <html> ที่เดียว: พื้นของ body และ wrapper จะบังหิมะ */
+html[data-hf-skin="xmas"]:not([data-theme="dark"]) { background-color: var(--sk-page); }
+html[data-hf-skin="xmas"] body:not(.sh-page),
+html[data-hf-skin="xmas"][data-theme] body:not(.sh-page),
+html[data-hf-skin="xmas"][data-theme] [data-barba="wrapper"],
+html[data-hf-skin="xmas"][data-theme] [class~="bg-[#EEF4F8]"] { background-color: transparent; }
+/* มีหน้าต่างเปิดทับหน้า: หิมะพัก */
+html[data-hf-skin="xmas"]:has(#star-info-modal[aria-hidden="false"]) body::before,
+html[data-hf-skin="xmas"]:has(#profileScrim:not(.hidden)) body::before { animation-play-state: paused; }
+/* หิมะตัวจริงกำลังตก (js/snow.js): เก็บตัวสำรอง และประกายลอยเดิมของหัวหน้าเว็บ (.amb) จะได้ไม่มีของลอยเยอะเกินไป */
+html[data-hf-skin="xmas"][data-hf-snow="live"] body:not(.sh-page)::before,
+html[data-hf-skin="xmas"][data-hf-snow="live"] #mainBlueBg::before,
+html[data-hf-skin="xmas"] #mainBlueBg .amb { display: none; }
+
+/* แถบหัวลอยของหน้าทำข้อ/AI Tutor: เงาที่ไล่จากสีพื้นหน้า ใช้สีพื้นของธีม */
+html[data-hf-skin]:not([data-theme="dark"]) .fbar::before { background: linear-gradient(180deg, var(--sk-page) 55%, transparent); }
+html[data-hf-skin][data-theme="dark"] .fbar::before { background: linear-gradient(180deg, var(--sk-d-bg) 55%, transparent); }

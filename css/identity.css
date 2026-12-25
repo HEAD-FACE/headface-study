@@ -20,6 +20,51 @@
 .hf-ring-host[data-plan="max"]::before { background: conic-gradient(var(--hf-max-lt-a), var(--hf-max-lt-b), var(--hf-max-lt-c), var(--hf-max-lt-b), var(--hf-max-lt-a)); animation-duration: 6s; }
 @keyframes hfRingSpin { to { transform: rotate(360deg); } }
 
+/* กรอบเริ่มต้น กรอบที่เป็นภาพ และ Badge มุมขวาล่าง (สำเนาจาก css/plan-theme.css ส่วนที่ 4 ของเว็บหลัก) */
+.hf-ring-host[data-hf-frame]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--hf-ring-offset) * -1);
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+}
+.hf-ring-host[data-hf-frame="line"]::before { background: #ffffff; box-shadow: 0 0 0 1.5px rgba(79, 85, 199, 0.55); }
+.hf-ring-host[data-hf-frame="mint"]::before { background: linear-gradient(135deg, #7fd6c2, #8fb8f0); }
+.hf-ring-host[data-hf-frame="dusk"]::before { background: linear-gradient(135deg, #6f77d9, #b78ad6 55%, #e3a3bb); }
+.hf-ring-host[data-hf-frame="dots"]::before { background: none; border: 2.5px dotted #9aa0ea; box-sizing: border-box; }
+
+.hf-ring-host > img.hf-frame-art {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  max-width: none;
+  z-index: 2;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: contain;
+  pointer-events: none;
+}
+.hf-ring-host > img.hf-badge-art {
+  position: absolute;
+  right: -6%;
+  bottom: -6%;
+  width: 36%;
+  height: 36%;
+  max-width: none;
+  z-index: 3;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+/* Study ใส่พื้นสีเทาและขอบให้ทุก <img> ในปุ่มโปรไฟล์ (ตอนรูปยังไม่มา): ภาพกรอบและ Badge ต้องโปร่งใส */
+.hf-ring-host > img.hf-frame-art, .hf-ring-host > img.hf-badge-art { background: none; }
+
 /* ป้ายแพลนข้างชื่อในเมนู: เทาเรียบ ไม่ใช้สีแพลน */
 .hf-plan-tag { display: inline-flex; align-items: center; padding: 1px 7px; border: 1px solid #CBD5E1; border-radius: 9999px; background: #fff; color: #475569; font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.5; }
 .hf-plan-tag[hidden] { display: none; }

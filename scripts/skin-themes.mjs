@@ -2,6 +2,8 @@
 // Used by gen-skins-css.mjs (this site) and, for the main site, by hand / a one-off script (headface/css/skins.css parts 1 and 4) so
 // both sites wear the same tone (test/skins.test.mjs checks that the colours agree).
 
+import { HOLIDAY_THEMES, holidayMotionCss, holidayPreviewCss } from './skin-holiday.mjs';
+
 export const enc = (svg) => `url("data:image/svg+xml,${svg.replace(/\s+/g, ' ').replace(/> </g, '><').trim()
   .replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E').replace(/"/g, "'").replace(/\{/g, '%7B').replace(/\}/g, '%7D')}")`;
 const r = (n) => Math.round(n * 10) / 10;
@@ -201,10 +203,11 @@ export const THEMES = {
     band: 'var(--sk-i1) center bottom / 2400px 150px no-repeat',
     bandDark: 'var(--sk-i1) center bottom / 2400px 150px no-repeat',
     mini: 'var(--sk-i1) center bottom / 1200px 75px no-repeat', miniDark: 'var(--sk-i1) center bottom / 1200px 75px no-repeat'
-  }
+  },
+  ...HOLIDAY_THEMES
 };
 /** The themes whose header band moves (part 4 / the motion section). */
-export const MOVING = ['aurora', 'gold', 'neon'];
+export const MOVING = ['aurora', 'gold', 'neon', 'xmas', 'northpole', 'newyear'];
 
 /** The variables of one theme, as CSS declarations (no selector). `withArt` false = colours only. */
 export function themeVars(key, { withArt = true } = {}) {
@@ -238,6 +241,8 @@ export function themeVars(key, { withArt = true } = {}) {
     `--sk-d-hover: ${mix(t.textDark, '#ffffff', 0.3)};`,
     `--sk-d-s1-rgb: ${triple(d1)};`, `--sk-d-s2-rgb: ${triple(d2)};`, `--sk-d-s3-rgb: ${triple(d3)};`
   ];
+  // colours the main site set by hand (its Christmas, North Pole and New Year themes): the derived ones differ by a hair
+  for (const [name, value] of Object.entries(t.exact || {})) { const at = lines.findIndex((l) => l.startsWith(`--sk-${name}: `)); if (at >= 0) lines[at] = `--sk-${name}: ${value};`; }
   if (withArt) {
     for (const [name, svg] of Object.entries(t.images)) lines.push(`--sk-${name}: ${enc(svg)};`);
     lines.push(`--sk-base: ${t.base};`, `--sk-base-dark: ${t.baseDark};`);
@@ -290,7 +295,7 @@ ${mini(`${preview ? preview('neon') : ''}::before { inset: 0; background: var(--
 ${band('neon')}::after { left: -900px; right: 0; bottom: 30px; height: 12px; background: var(--sk-i2) left top / 900px 12px repeat-x; animation: hf-sk-trails 16s linear infinite; }
 ${mini(`${preview ? preview('neon') : ''}::after { left: -450px; right: 0; bottom: 15px; height: 6px; background: var(--sk-i2) left top / 450px 6px repeat-x; animation: hf-sk-trails-mini 16s linear infinite; }
 @keyframes hf-sk-trails-mini { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(450px, 0, 0); } }`)}@keyframes hf-sk-trails { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(900px, 0, 0); } }
-${mini(`/* a small preview moves only while it is the one chosen (or under the pointer): a window full of previews stays still */
+${holidayMotionCss(band)}${preview ? holidayPreviewCss(preview) : ''}${mini(`/* a small preview moves only while it is the one chosen (or under the pointer): a window full of previews stays still */
 [data-hf-skin-preview] .sk-band::before, [data-hf-skin-preview] .sk-band::after { animation-play-state: paused; }
 .is-selected > .cp-preview [data-hf-skin-preview] .sk-band::before, .is-selected > .cp-preview [data-hf-skin-preview] .sk-band::after,
 [data-hf-skin-preview]:hover .sk-band::before, [data-hf-skin-preview]:hover .sk-band::after { animation-play-state: running; }`)}${pauseWhen.length ? `/* a window is open over the page: the band rests (a frosted window over moving art is drawn again on every frame) */

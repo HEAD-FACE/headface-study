@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<defs>
+<linearGradient id="f" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#3ddba0"/><stop offset="1" stop-color="#05895f"/></linearGradient>
+<linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<circle cx="32" cy="32" r="31" fill="#fff"/>
+<circle cx="32" cy="32" r="27.5" fill="url(#f)"/>
+<circle cx="32" cy="32" r="27.5" fill="url(#l)"/>
+<circle cx="32" cy="32" r="23.6" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2"/>
+<g transform="translate(0 1.2)" opacity=".35"><g fill="none" stroke="#05895f" stroke-linecap="round" stroke-linejoin="round">
+<path d="M21.2 33.4 28.4 40.6 43.2 25.4" stroke-width="6"/>
+<path d="M32 12.6v3.2M51.4 32h-3.2M32 51.4v-3.2M12.6 32h3.2" stroke-width="2.4" />
+</g></g>
+<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+<path d="M21.2 33.4 28.4 40.6 43.2 25.4" stroke-width="6"/>
+<path d="M32 12.6v3.2M51.4 32h-3.2M32 51.4v-3.2M12.6 32h3.2" stroke-width="2.4" stroke-opacity=".8"/>
+</g>
+</svg>

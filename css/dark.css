@@ -1487,6 +1487,18 @@
 
 
 /* ── จาก css/identity.css ── */
+:where(html[data-theme="dark"]) .hf-ring-host[data-hf-frame="line"]::before {
+  background: #1A2332;
+}
+:where(html[data-theme="dark"]) .hf-ring-host[data-hf-frame="mint"]::before {
+  background: linear-gradient(135deg, #7fd6c2, #294163);
+}
+:where(html[data-theme="dark"]) .hf-ring-host[data-hf-frame="dusk"]::before {
+  background: linear-gradient(135deg, #6f77d9, #b78ad6 55%, #58303F);
+}
+:where(html[data-theme="dark"]) .hf-ring-host[data-hf-frame="dots"]::before {
+  border: 2.5px dotted #2F335E;
+}
 :where(html[data-theme="dark"]) .hf-plan-tag {
   border: 1px solid #2D3C54;
   background: #1A2332;

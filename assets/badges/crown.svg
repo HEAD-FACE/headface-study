@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<defs>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="18" y1="2" x2="46" y2="62"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".55" stop-color="#f2ae2a"/><stop offset="1" stop-color="#c47509"/></linearGradient>
+<linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#383d94"/><stop offset="1" stop-color="#11143a"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1bf"/><stop offset="1" stop-color="#f2a91d"/></linearGradient>
+</defs>
+<g fill="#fff"><circle cx="32" cy="32" r="27.6"/><circle cx="58.4" cy="32" r="5.3"/><circle cx="56.39" cy="42.1" r="5.3"/><circle cx="50.67" cy="50.67" r="5.3"/><circle cx="42.1" cy="56.39" r="5.3"/><circle cx="32" cy="58.4" r="5.3"/><circle cx="21.9" cy="56.39" r="5.3"/><circle cx="13.33" cy="50.67" r="5.3"/><circle cx="7.61" cy="42.1" r="5.3"/><circle cx="5.6" cy="32" r="5.3"/><circle cx="7.61" cy="21.9" r="5.3"/><circle cx="13.33" cy="13.33" r="5.3"/><circle cx="21.9" cy="7.61" r="5.3"/><circle cx="32" cy="5.6" r="5.3"/><circle cx="42.1" cy="7.61" r="5.3"/><circle cx="50.67" cy="13.33" r="5.3"/><circle cx="56.39" cy="21.9" r="5.3"/></g>
+<g fill="url(#g)"><circle cx="32" cy="32" r="26.4"/><circle cx="58.4" cy="32" r="3.9"/><circle cx="56.39" cy="42.1" r="3.9"/><circle cx="50.67" cy="50.67" r="3.9"/><circle cx="42.1" cy="56.39" r="3.9"/><circle cx="32" cy="58.4" r="3.9"/><circle cx="21.9" cy="56.39" r="3.9"/><circle cx="13.33" cy="50.67" r="3.9"/><circle cx="7.61" cy="42.1" r="3.9"/><circle cx="5.6" cy="32" r="3.9"/><circle cx="7.61" cy="21.9" r="3.9"/><circle cx="13.33" cy="13.33" r="3.9"/><circle cx="21.9" cy="7.61" r="3.9"/><circle cx="32" cy="5.6" r="3.9"/><circle cx="42.1" cy="7.61" r="3.9"/><circle cx="50.67" cy="13.33" r="3.9"/><circle cx="56.39" cy="21.9" r="3.9"/></g>
+<circle cx="32" cy="32" r="21.4" fill="url(#n)"/>
+<circle cx="32" cy="32" r="21.4" fill="none" stroke="#fff3c4" stroke-opacity=".55" stroke-width="1"/>
+<g fill="url(#c)">
+<path d="M20 40.2 18.2 26.4l8 6 5.8-10 5.8 10 8-6L44 40.2z" stroke="#ffe08a" stroke-width="1" stroke-linejoin="round"/>
+<rect x="20" y="41.8" width="24" height="3.6" rx="1.8"/>
+<circle cx="18.2" cy="25.4" r="2.2"/><circle cx="32" cy="21.2" r="2.4"/><circle cx="45.8" cy="25.4" r="2.2"/>
+</g>
+<circle cx="32" cy="35.4" r="2.4" fill="#f43f6e"/>
+<circle cx="31.3" cy="34.7" r=".8" fill="#fff" opacity=".8"/>
+</svg>

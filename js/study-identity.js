@@ -12,8 +12,12 @@
 const PLAN_TIERS = ['free', 'plus', 'max'];
 const PLAN_LABELS = { plus: 'PLUS', max: 'MAX' };
 // ธีมที่ css/skins.css รู้จัก และแพลนที่ธีมของแพลนต้องมี (ตรงกับ SKIN_KEYS / SKIN_PLANS ใน js/profile-avatar.js ของเว็บหลัก)
-export const SKIN_KEYS = ['ocean', 'aurora', 'gold', 'neon'];
+export const SKIN_KEYS = ['ocean', 'aurora', 'gold', 'neon', 'xmas', 'northpole', 'newyear'];
 export const SKIN_PLANS = { aurora: 'plus', gold: 'max' };
+// กรอบและ Badge ของนักเรียน (ชื่อเดียวกับ FRAME_KEYS / BADGE_KEYS ใน js/profile-avatar.js ของเว็บหลัก) ภาพเป็นสำเนาใน assets/badges และ assets/frames
+export const BADGE_KEYS = ['ontime', 'streak', 'bookworm', 'star', 'paw', 'crown', 'snowflake', 'bell', 'reindeer', 'teamsanta', 'newyear'];
+export const FRAME_KEYS = ['line', 'mint', 'dusk', 'dots', 'wreath', 'plan_plus', 'plan_max'];
+const FRAME_ART = { wreath: '/assets/frames/wreath.svg' };
 const BADGE_SESSION_KEY = 'study_plan_badge';
 const BADGE_START_DELAY_MS = 700;
 const BADGE_LIFETIME_MS = 3800;
@@ -34,6 +38,23 @@ export function planLabelOf(identity) {
     return PLAN_LABELS[planTierOf(identity)] || '';
 }
 
+/** กรอบ/Badge จากเซิร์ฟเวอร์ → { key?, url? } หรือ null ถ้าไม่ใส่ ไม่รู้จัก หรือวาดอย่างปลอดภัยไม่ได้ */
+export function normalizeArt(art, kind) {
+    if (!art || typeof art !== 'object' || art.kind !== kind) return null;
+    if (art.type === 'css') {
+        if (kind === 'badge') return BADGE_KEYS.includes(art.key) ? { key: art.key, url: `/assets/badges/${art.key}.svg` } : null;
+        return FRAME_KEYS.includes(art.key) ? { key: art.key, ...(FRAME_ART[art.key] ? { url: FRAME_ART[art.key] } : {}) } : null;
+    }
+    // ภาพที่แอดมินอัปโหลด: เสิร์ฟจาก API ใช้ในแท็ก <img> เท่านั้น
+    return (art.type === 'image' || art.type === 'svg') && /^https:\/\/[^\s"'<>]+$/i.test(art.url || '') ? { url: art.url } : null;
+}
+
+/** สีวงแหวน: ตามกรอบที่ใส่ ("free" = ไม่มีวงแหวนแพลน); เซิร์ฟเวอร์รุ่นเก่าที่ไม่บอกกรอบ → ตามแพลนเหมือนเดิม */
+export function ringTierOf(identity) {
+    if (!identity || identity.frame === undefined) return planTierOf(identity);
+    return { plan_plus: 'plus', plan_max: 'max' }[identity.frame?.key] || 'free';
+}
+
 /** เก็บเฉพาะสิ่งที่หน้าต้องใช้ — รูปต้องเป็น https (หรือ http บน localhost) เท่านั้น */
 export function normalizeIdentity(data) {
     if (!data || typeof data !== 'object' || !data.plan || !data.avatar) return null;
@@ -46,10 +67,13 @@ export function normalizeIdentity(data) {
     // เซิร์ฟเวอร์รุ่นที่รู้จักธีมส่ง theme มาเสมอ (null = ไม่ใส่); รุ่นเก่าไม่มีฟิลด์นี้ → ไม่แตะธีมของหน้า
     if (data.theme !== undefined) {
         const key = data.theme && typeof data.theme === 'object' ? String(data.theme.key || '') : '';
-        identity.theme = SKIN_KEYS.includes(key) ? { key } : null;
+        const until = Number(data.theme?.usable_until); // ของ Limited: หลังเวลานี้ไม่มีใครใส่ได้
+        identity.theme = SKIN_KEYS.includes(key) ? { key, ...(until > 0 ? { usable_until: until } : {}) } : null;
         const ends = Number(data.plan.expires_at);
         identity.plan.expires_at = Number.isFinite(ends) && ends > 0 ? ends : null;
     }
+    if (data.frame !== undefined) identity.frame = normalizeArt(data.frame, 'frame');
+    if (data.badge !== undefined) identity.badge = normalizeArt(data.badge, 'badge');
     return identity;
 }
 
@@ -68,7 +92,7 @@ export function skinOf(identity, now = Date.now()) {
 export function applySkin(identity, theme = typeof window !== 'undefined' ? window.HFTheme : null) {
     if (!identity || identity.theme === undefined || !theme || typeof theme.setSkin !== 'function') return null;
     const key = skinOf(identity);
-    return theme.setSkin(key, key && SKIN_PLANS[key] ? identity.plan?.expires_at || 0 : 0);
+    return theme.setSkin(key, key ? (SKIN_PLANS[key] ? identity.plan?.expires_at : identity.theme?.usable_until) || 0 : 0);
 }
 
 export function avatarSrcOf(identity) {
@@ -80,7 +104,14 @@ export function applyIdentity(identity, root = typeof document !== 'undefined' ?
     if (!root || !identity) return;
     const tier = planTierOf(identity);
     const src = avatarSrcOf(identity);
-    root.querySelectorAll('[data-hf-ring]').forEach((host) => { if (host.dataset.plan !== tier) host.dataset.plan = tier; });
+    const ring = ringTierOf(identity);
+    root.querySelectorAll('[data-hf-ring]').forEach((host) => {
+        if (host.dataset.plan !== ring) host.dataset.plan = ring;
+        const key = identity.frame?.key || '';
+        if (key && !key.startsWith('plan_')) host.dataset.hfFrame = key; else delete host.dataset.hfFrame;
+        syncArt(host, 'hf-frame-art', identity.frame);
+        syncArt(host, 'hf-badge-art', identity.badge);
+    });
     root.querySelectorAll('img[data-hf-avatar]').forEach((img) => setAvatar(img, src));
     const label = PLAN_LABELS[tier] || '';
     root.querySelectorAll('[data-hf-plan-chip]').forEach((chip) => {
@@ -88,6 +119,23 @@ export function applyIdentity(identity, root = typeof document !== 'undefined' ?
         chip.dataset.plan = tier;
         if (chip.textContent !== label) chip.textContent = label;
     });
+}
+
+/** ภาพกรอบ/Badge วางทับรูปโปรไฟล์ (ไม่มีภาพ = เอาออก) */
+function syncArt(host, className, art) {
+    const old = host.querySelector?.(`img.${className}`) || null;
+    if (!art?.url) { old?.remove(); return; }
+    if (typeof host.append !== 'function') return;
+    const img = old || document.createElement('img');
+    if (!old) {
+        img.className = className;
+        img.alt = '';
+        img.decoding = 'async';
+        img.setAttribute('aria-hidden', 'true');
+        img.addEventListener('error', () => img.remove());
+        host.append(img);
+    }
+    if (img.getAttribute('src') !== art.url) img.setAttribute('src', art.url);
 }
 
 const bound = new WeakSet();

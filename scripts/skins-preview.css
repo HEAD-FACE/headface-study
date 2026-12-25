@@ -1,0 +1,25 @@
+/* แอปจำลองขนาดเล็ก: แถบหัว การ์ด และปุ่ม ในสีของธีมที่กำลังโชว์ ([data-hf-skin-preview="..."]) ไม่ใช่ธีมที่ใส่อยู่
+   รูปทรงเดียวกับเว็บหลัก (css/skins.css ส่วนที่ 3) ต่อท้าย css/skins.css โดย scripts/gen-skins-css.mjs */
+/* "none" = หน้าตาปกติของ Study (เขียวมิ้นต์) */
+[data-hf-skin-preview="none"] {
+  --sk-50: #ECFDF5; --sk-100: #D1FAE5; --sk-400: #34D399; --sk-500: #10B981; --sk-600: #059669; --sk-rgb: 5 150 105; --sk-page: #EEF4F8;
+  --sk-base: linear-gradient(160deg, #047857, #10B981 60%, #34D399);
+  --sk-mini: var(--sk-base);
+  --sk-mini-dark: linear-gradient(160deg, #064E3B, #047857);
+}
+.sk-preview {
+  position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 16 / 11; border-radius: 14px;
+  background: var(--sk-page); box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .08);
+}
+.sk-preview .sk-band { position: absolute; left: 0; right: 0; top: 0; height: 42%; background: var(--sk-mini); border-radius: 0 0 50% 50% / 0 0 18% 18%; }
+.sk-preview .sk-card { position: absolute; left: 12%; right: 12%; top: 30%; bottom: 14%; border-radius: 10%/16%; background: #fff; box-shadow: 0 6px 14px -8px rgba(15, 23, 42, .35); }
+.sk-preview .sk-line { position: absolute; left: 12%; height: 9%; border-radius: 99px; }
+.sk-preview .sk-line.a { top: 18%; width: 46%; background: var(--sk-600); }
+.sk-preview .sk-line.b { top: 38%; width: 70%; background: var(--sk-100); }
+.sk-preview .sk-line.c { top: 54%; width: 58%; background: var(--sk-50); }
+.sk-preview .sk-btn { position: absolute; right: 10%; bottom: 14%; width: 30%; height: 16%; border-radius: 99px; background: var(--sk-600); }
+html[data-theme="dark"] .sk-preview { background: #0b1020; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .sk-preview .sk-band { background: var(--sk-mini-dark, var(--sk-mini)); }
+html[data-theme="dark"] .sk-preview .sk-card { background: #18223b; }
+html[data-theme="dark"] .sk-preview .sk-line.b { background: rgb(var(--sk-rgb) / .35); }
+html[data-theme="dark"] .sk-preview .sk-line.c { background: rgb(var(--sk-rgb) / .2); }

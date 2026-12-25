@@ -12,7 +12,7 @@ import { THEMES, contrast, rgbToHex } from '../scripts/skin-themes.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
 const css = read('css/skins.css');
-const KEYS = ['ocean', 'aurora', 'gold', 'neon'];
+const KEYS = ['ocean', 'aurora', 'gold', 'neon', 'xmas', 'northpole', 'newyear'];
 const PAGES = ['index.html', 'subject.html', 'progress.html', 'course.html', 'lesson.html', 'mock-exam.html', 'report.html', 'tutor.html'];
 const I = await import('../js/study-identity.js');
 
@@ -65,7 +65,9 @@ describe('css/skins.css', () => {
         assert.ok(selectors.length > 150, `มีกฎจริง (${selectors.length})`);
         for (const list of selectors) {
             for (const sel of list.split(/,\s*\n?/).map((s) => s.trim()).filter(Boolean)) {
-                assert.match(sel, /^(:where\(html\[data-hf-skin\](\[data-theme="dark"\])?\)|html\[data-hf-skin(="(ocean|aurora|gold|neon)")?\])/, `ต้องขึ้นต้นด้วยเงื่อนไขธีม: ${sel.slice(0, 90)}`);
+                // ธีมแบบย่อในหน้าตั้งค่า: กล่องของตัวเอง ไม่แตะส่วนอื่นของหน้า
+                if (/^(html\[data-theme="dark"\] |\.is-selected > \.cp-preview )?(\[data-hf-skin-preview(="\w+")?\]|\.sk-preview)/.test(sel)) continue;
+                assert.match(sel, /^(:where\(html\[data-hf-skin\](\[data-theme="dark"\])?\)|html\[data-hf-skin(="(ocean|aurora|gold|neon|xmas|northpole|newyear)")?\])/, `ต้องขึ้นต้นด้วยเงื่อนไขธีม: ${sel.slice(0, 90)}`);
             }
         }
     });
@@ -74,7 +76,7 @@ describe('css/skins.css', () => {
         const used = new Set([...css.matchAll(/var\(--k-([0-9a-f]{6})\)/g)].map((m) => m[1]));
         assert.ok(used.size >= 20, `สีเขียวของแบรนด์ที่ถูกแทน (${used.size})`);
         for (const key of KEYS) {
-            const block = new RegExp(`html\\[data-hf-skin="${key}"\\] \\{([^}]*)\\}`).exec(css);
+            const block = new RegExp(`html\\[data-hf-skin="${key}"\\], \\[data-hf-skin-preview="${key}"\\] \\{([^}]*)\\}`).exec(css);
             assert.ok(block, `${key}: มีบล็อกสี`);
             for (const v of ['--sk-50', '--sk-600', '--sk-700', '--sk-rgb', '--sk-page', '--sk-band', '--sk-band-dark', '--sk-base', '--sk-d-bg', '--sk-lx-accent', '--sk-text-dark']) assert.ok(block[1].includes(`${v}:`), `${key}: ${v}`);
             for (const name of used) assert.match(block[1], new RegExp(`--k-${name}: \\d+ \\d+ \\d+;`), `${key}: --k-${name}`);
@@ -86,9 +88,9 @@ describe('css/skins.css', () => {
         if (!fs.existsSync(main)) { t.skip('ไม่มี repo headface'); return; }
         const mainCss = fs.readFileSync(main, 'utf8').replace(/\r\n/g, '\n');
         for (const key of KEYS) {
-            const a = new RegExp(`html\\[data-hf-skin="${key}"\\] \\{([^}]*)\\}`).exec(css)[1];
+            const a = new RegExp(`html\\[data-hf-skin="${key}"\\], \\[data-hf-skin-preview="${key}"\\] \\{([^}]*)\\}`).exec(css)[1];
             const b = new RegExp(`:root\\[data-hf-skin="${key}"\\], \\[data-hf-skin-preview="${key}"\\] \\{([^}]*)\\}`).exec(mainCss)[1];
-            const vars = (text) => Object.fromEntries([...text.matchAll(/(--sk-[\w-]+): ([^;]*);/g)].filter((m) => !/^--sk-(mini|mini-dark)$/.test(m[1])).map((m) => [m[1], m[2]]));
+            const vars = (text) => Object.fromEntries([...text.matchAll(/(--sk-[\w-]+): ([^;]*);/g)].map((m) => [m[1], m[2]]));
             const mine = vars(a);
             const theirs = vars(b);
             for (const [name, value] of Object.entries(theirs)) assert.equal(mine[name], value, `${key}: ${name} ต้องตรงกับเว็บหลัก`);
@@ -134,20 +136,48 @@ describe('css/skins.css', () => {
     test('ลายของหัวหน้าเว็บวาดได้ถูก: ขนาดคงที่เป็น px ไม่มี blur / blend และหยุดเมื่อผู้ใช้ขอลดการเคลื่อนไหว', () => {
         assert.doesNotMatch(css, /mix-blend-mode|feGaussianBlur|backdrop-filter/, 'ไม่มีฟิลเตอร์หรือ blend ในลายของธีม');
         const layers = new Map(); // ตัวเลือก → declaration ทั้งหมดของชั้นนั้น (เขียนแยกเป็นสองกฎ: ขนาด และลาย)
-        for (const m of css.matchAll(/^(html\[data-hf-skin="(?:aurora|gold|neon)"\] #mainBlueBg::(?:before|after)) \{([^}]*)\}/gm)) layers.set(m[1], (layers.get(m[1]) || '') + m[2]);
-        assert.equal(layers.size, 6, 'หกชั้นที่เคลื่อนไหว (แสงเหนือ ราตรีทองคำ นีออนซิตี้ ธีมละสองชั้น)');
+        for (const m of css.matchAll(/^(html\[data-hf-skin="(?:aurora|gold|neon|xmas|northpole|newyear)"\] #mainBlueBg::(?:before|after)) \{([^}]*)\}/gm)) layers.set(m[1], (layers.get(m[1]) || '') + m[2]);
+        assert.equal(layers.size, 12, 'สิบสองชั้นที่เคลื่อนไหว (หกธีม ธีมละสองชั้น)');
         for (const [sel, body] of layers) {
             assert.match(body, /height: \d+px;/, `${sel}: สูงคงที่เป็น px (หัวยืดหดได้โดยไม่ต้องวาดใหม่)`);
             assert.ok(!(/top: 0/.test(body) && /bottom: 0/.test(body)) && !/inset:/.test(body), `${sel}: ไม่ยืดตามความสูงของหัว`);
         }
         const frames = [...css.matchAll(/@keyframes hf-sk-[\w-]+ \{([\s\S]*?)\}\n/g)].map((m) => m[1]);
-        assert.equal(frames.length, 5, 'ห้าแอนิเมชัน (แสงเหนือ ดาวกะพริบ แสงทอง ฝุ่นทอง และแสงไฟรถของนีออนซิตี้)');
+        assert.equal(frames.length, 17, 'หัว 11 (แสงเหนือ ดาวกะพริบ แสงทอง ฝุ่นทอง แสงไฟรถ หิมะ เลื่อนซานต้า แสงเหนือที่ขั้วโลก 2 ชั้น พลุ 2 ชุด) + ตัวอย่างย่อ 5 + หิมะหลังหน้า 1');
         assert.doesNotMatch(css, /steps\(1|hf-sk-flicker|hf-sk-scan/, 'นีออนซิตี้: ไม่มีไฟกะพริบแบบกระตุกและเส้นสแกนที่กระโดดอีกแล้ว');
         assert.match(css, /html\[data-hf-skin="neon"\] #mainBlueBg::after \{ left: -900px; right: 0; bottom: 30px; height: 12px; background: var\(--sk-i2\) left top \/ 900px 12px repeat-x; animation: hf-sk-trails 16s linear infinite; \}/, 'แสงไฟรถเลื่อนต่อเนื่อง (หนึ่งแผ่นต่อรอบ)');
         for (const body of frames) for (const [, prop] of body.matchAll(/([a-z-]+):/g)) assert.ok(prop === 'transform' || prop === 'opacity', `เคลื่อนไหวเฉพาะ transform / opacity (${prop})`);
         assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*animation: none;/);
         assert.ok(css.includes('html[data-hf-skin] #mainBlueBg, html[data-hf-skin] .header-bg-shell { background: var(--sk-band); }'));
         assert.ok(css.includes('html[data-hf-skin][data-theme="dark"] #mainBlueBg, html[data-hf-skin][data-theme="dark"] .header-bg-shell { background: var(--sk-band-dark); }'));
+    });
+
+    test('ลายบนการ์ดเหมือนการ์ดการบ้านของเว็บหลัก: ภาพนิ่ง ไม่แตะสีพื้นของการ์ด (สีประจำวิชา)', () => {
+        const rules = [...css.matchAll(/^((?:html\[data-hf-skin="[^{]*\.(?:sc|cc)[^{]*?)) \{([^}]*)\}/gm)];
+        for (const key of ['neon', 'xmas', 'northpole', 'newyear']) {
+            const mine = rules.filter(([, sel]) => sel.includes(`"${key}"`)).map((m) => m[2]).join(' ');
+            assert.match(mine, /background-image:/, `${key}: มีลายบนการ์ด`);
+            assert.doesNotMatch(mine, /animation|background:|background-color:/, `${key}: นิ่ง และสีพื้นยังเป็นของการ์ด`);
+        }
+        for (const key of ['ocean', 'aurora', 'gold']) assert.ok(!rules.some(([, sel]) => sel.includes(`"${key}"`)), `${key}: เว็บหลักไม่มีลายบนการ์ด`);
+    });
+
+    test('หน้า AI Tutor และหน้าดูคลิป: โทนของหน้าเป็นสีของธีม (เดิมค้างเป็นเขียวเพราะใช้ .hue-emerald ที่ body)', () => {
+        for (const page of ['tutor', 'watch']) {
+            assert.match(read(`${page}.html`), new RegExp(`<body class="flow hue-emerald ${page}-page"`));
+            assert.match(css, new RegExp(`html\\[data-hf-skin\\] body\\.${page}-page[^{]*\\{ --bg: rgb\\(var\\(--k-ecfdf5\\)\\)|html\\[data-hf-skin\\] body\\.${page}-page,`));
+        }
+        const light = /html\[data-hf-skin\] body\.watch-page \{([^}]*)\}/.exec(css)[1];
+        const dark = /html\[data-hf-skin\]\[data-theme="dark"\] body\.watch-page \{([^}]*)\}/.exec(css)[1];
+        for (const name of ['bg', 'bd', 'edge', 'strong', 'bar', 'chip']) assert.match(light, new RegExp(`--${name}: rgb\\(var\\(--k-`), name);
+        for (const name of ['bg', 'bd', 'edge', 'strong-t', 'bar-t', 'chip']) assert.match(dark, new RegExp(`--${name}: rgb\\(var\\(--k-`), name);
+    });
+
+    test('ธีมแบบย่อในหน้าตั้งค่า: ครบทุกธีม + หน้าตาปกติของ Study และขยับเฉพาะอันที่เลือก/ชี้', () => {
+        for (const key of [...KEYS, 'none']) assert.ok(css.includes(`[data-hf-skin-preview="${key}"] {`), key);
+        assert.match(css, /\[data-hf-skin-preview="none"\] \{[^}]*--sk-600: #059669;/);
+        assert.match(css, /\[data-hf-skin-preview\] \.sk-band::before, \[data-hf-skin-preview\] \.sk-band::after \{ animation-play-state: paused; \}/);
+        assert.match(css, /\.sk-preview \.sk-band \{[^}]*background: var\(--sk-mini\)/);
     });
 
     test('ทุกหน้าโหลด css/skins.css หลัง dark.css', () => {

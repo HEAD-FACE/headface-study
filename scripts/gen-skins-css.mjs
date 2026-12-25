@@ -194,17 +194,22 @@ export function generateSkinsCss(rootDir = root) {
     const themeBlocks = keys.map((key) => {
         const t = THEMES[key];
         return `/* ${t.title.split('\n')[0]} */
-html[data-hf-skin="${key}"] {
+html[data-hf-skin="${key}"], [data-hf-skin-preview="${key}"] {
 ${themeVars(key).map((l) => '  ' + l).join('\n')}
 ${names.map((n) => `  --k-${n}: ${mapBrand(seen.get(n), key).join(' ')};`).join('\n')}
 }`;
     }).join('\n\n');
 
     const band = (key) => `html[data-hf-skin="${key}"] #mainBlueBg`;
+    // ตัวอย่างธีมขนาดเล็กในหน้าตั้งค่า (js/skin-chooser.js) และหน้าต่างที่เปิดทับหัว: ลายพักไว้ก่อน
+    const preview = (key) => `[data-hf-skin-preview="${key}"] .sk-band`;
+    const pauseWhen = ['html[data-hf-skin]:has(#star-info-modal[aria-hidden="false"]) #mainBlueBg'];
     const manual = fs.readFileSync(path.join(rootDir, 'scripts', 'skins-manual.css'), 'utf8');
+    const previews = fs.readFileSync(path.join(rootDir, 'scripts', 'skins-preview.css'), 'utf8');
     return `/* css/skins.css — ธีมรางวัลของ HEADFACE บน Study (สร้างอัตโนมัติ ห้ามแก้ตรงนี้)
    แหล่งที่มา: css/*.css + css/dark.css (สีเขียวของแบรนด์ถูกแทนด้วยตัวแปรของธีมโดย scripts/gen-skins-css.mjs)
    + scripts/skin-themes.mjs (สีและลายของแต่ละธีม ชุดเดียวกับเว็บหลัก) + scripts/skins-manual.css (ปรับเฉพาะจุด)
+   + scripts/skins-preview.css (ธีมแบบย่อในหน้าตั้งค่า)
    สร้างใหม่: node scripts/gen-skins-css.mjs   ·   ใช้เฉพาะเมื่อ <html data-hf-skin="..."> (js/theme.js ตั้งค่านี้ก่อนวาดหน้า)
    ไม่มี attribute = หน้าตาปกติของ Study ทุกจุด */
 
@@ -217,7 +222,7 @@ html[data-hf-skin][data-theme="dark"] #mainBlueBg, html[data-hf-skin][data-theme
 html[data-hf-skin] .flow-shell { background: var(--sk-base); }
 html[data-hf-skin][data-theme="dark"] .flow-shell { background: var(--sk-base-dark); }
 
-${motionCss({ band })}
+${motionCss({ band, preview, pauseWhen })}
 /* ══════════ 3. แอนิเมชันที่มีสีเขียวของแบรนด์ (สำเนาที่ใช้สีของธีม) ══════════ */
 ${frameCss.join('\n')}
 
@@ -229,6 +234,9 @@ ${dark.join('\n')}
 
 /* ══════════ 6. จาก scripts/skins-manual.css ══════════ */
 ${manual.trim()}
+
+/* ══════════ 7. ธีมแบบย่อในหน้าตั้งค่า จาก scripts/skins-preview.css ══════════ */
+${previews.trim()}
 `;
 }
 
