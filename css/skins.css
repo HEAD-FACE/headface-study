@@ -848,6 +848,8 @@ html[data-hf-skin]:has(#star-info-modal[aria-hidden="false"]) #mainBlueBg::befor
 :where(html[data-hf-skin][data-theme="dark"]) [style*="color:#047857"] { color: rgb(var(--k-6ee7b7)) !important; }
 :where(html[data-hf-skin][data-theme="dark"]) .st-seg button[aria-checked="true"] { color: rgb(var(--k-6ee7b7)); }
 :where(html[data-hf-skin][data-theme="dark"]) .lk-tab.is-on { color: rgb(var(--k-6ee7b7)); }
+:where(html[data-hf-skin][data-theme="dark"]) .fbar-e { color: var(--strong-t, rgb(var(--k-6ee7b7))); }
+:where(html[data-hf-skin][data-theme="dark"]) body.flow .btn.btn-line:not([disabled]) { color: var(--strong-t, rgb(var(--k-6ee7b7))); }
 
 /* ══════════ 6. จาก scripts/skins-manual.css ══════════ */
 /* ปรับธีมรางวัลเฉพาะจุดที่การแทนสีอัตโนมัติ (scripts/gen-skins-css.mjs) ทำไม่ได้ — ต่อท้าย css/skins.css ตามลำดับนี้ */
